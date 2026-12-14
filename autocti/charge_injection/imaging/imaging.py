@@ -243,7 +243,10 @@ class ImagingCI(aa.Imaging):
         """
         if data_path is not None and data is None:
             data = aa.Array2D.from_fits(
-                file_path=data_path, hdu=data_hdu, pixel_scales=pixel_scales
+                file_path=data_path,
+                hdu=data_hdu,
+                pixel_scales=pixel_scales,
+                orientation="native",
             )
 
         if noise_map_path is not None:
@@ -260,6 +263,7 @@ class ImagingCI(aa.Imaging):
                 file_path=pre_cti_data_path,
                 hdu=pre_cti_data_hdu,
                 pixel_scales=pixel_scales,
+                orientation="native",
             )
         elif pre_cti_data is None:
             raise exc.ImagingCIException(
@@ -275,6 +279,7 @@ class ImagingCI(aa.Imaging):
                 file_path=cosmic_ray_map_path,
                 hdu=cosmic_ray_map_hdu,
                 pixel_scales=pixel_scales,
+                orientation="native",
             )
 
         else:
