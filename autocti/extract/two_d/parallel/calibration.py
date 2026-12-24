@@ -37,7 +37,7 @@ class Extract2DParallelCalibration:
         self.region_list = list(map(aa.Region2D, region_list))
 
     def extraction_region_from(self, columns: Tuple[int, int]) -> aa.type.Region2DLike:
-        """
+        r"""
          Extract a parallel calibration array from an input array, where this array contains a sub-set of the input
          array which is specifically used for only parallel CTI calibration. This array is simply a specified number
          of columns that are closest to the read-out electronics.
@@ -98,7 +98,7 @@ class Extract2DParallelCalibration:
         )
 
     def array_2d_from(self, array: aa.Array2D, columns: Tuple[int, int]) -> aa.Array2D:
-        """
+        r"""
         Extract a parallel calibration array from an input array, where this array contains a sub-set of the input
         array which is specifically used for only parallel CTI calibration. This array is simply a specified number
         of columns that are closest to the read-out electronics.
@@ -152,7 +152,7 @@ class Extract2DParallelCalibration:
         )
 
     def extracted_layout_from(self, layout, columns: Tuple[int, int]) -> Layout2DCI:
-        """
+        r"""
         Extract the layout of a parallel calibration array from an input layout, where this layout contains the regions
         of the input layout which are retained after the parallel CTI calibration array is created. This layout
         is simply a specified number of columns that are closest to the read-out electronics.

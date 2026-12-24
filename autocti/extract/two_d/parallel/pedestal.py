@@ -8,7 +8,7 @@ from autocti.extract.settings import SettingsExtract
 
 class Extract2DParallelPedestal(Extract2DParallel):
     def region_list_from(self, settings: SettingsExtract) -> List[aa.Region2D]:
-        """
+        r"""
         Returns a list of the 2D pedestral region, which is in the corner of the CCD and extracted using
         the coordinates of the parallel and serial overscan regions.
 
@@ -78,7 +78,7 @@ class Extract2DParallelPedestal(Extract2DParallel):
         return [pedestal_extract]
 
     def array_2d_from(self, array: aa.Array2D) -> aa.Array2D:
-        """
+        r"""
         Extract from an `Array2D` the pedestal and return it as a new `Array2D` where everything else (e.g.
         the charge injection regions, serial EPERs) are zeros.
 

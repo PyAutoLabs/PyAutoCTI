@@ -159,7 +159,7 @@ class Extract2DMaster:
         )
 
     def regions_array_2d_from(self, array: aa.Array2D) -> aa.Array2D:
-        """
+        r"""
           Extract all of the charge-injection regions from an input `Array2D` object and returns them as a new `Array2D`
           where these extracted regions are included and all other entries are zeros.
 
@@ -212,7 +212,7 @@ class Extract2DMaster:
         return new_array
 
     def non_regions_array_2d_from(self, array: aa.Array2D) -> aa.Array2D:
-        """
+        r"""
          Extract all of the areas of an `Array2D` that are not within any of the layout's charge-injection regions
          and return them as a new `Array2D` where these extracted regions are included and the charge injection regions
          are zeros

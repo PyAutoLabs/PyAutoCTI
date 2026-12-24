@@ -10,7 +10,7 @@ from autocti.extract.two_d import extract_2d_util
 
 class Extract2DParallelEPER(Extract2DParallel):
     def region_list_from(self, settings: SettingsExtract) -> List[aa.Region2D]:
-        """
+        r"""
         Returns a list of the 2D parallel EPER regions from the `region_list` containing signal (e.g. the charge
         injection regions of charge injection data), between two input `pixels` indexes.
 
@@ -90,7 +90,7 @@ class Extract2DParallelEPER(Extract2DParallel):
         return region_list
 
     def array_2d_from(self, array: aa.Array2D) -> aa.Array2D:
-        """
+        r"""
         Extract from an `Array2D` the parallel EPERs and return them as a new `Array2D` where everything else (e.g.
         the charge injection regions, serial EPERs) are zeros.
 
