@@ -71,8 +71,9 @@ def test__dataset_gen_from__analysis_has_multi_dataset(
 def test__dataset_gen_from__analysis_use_dataset_full(
     dataset_1d_7, clocker_1d, samples_1d, model_1d
 ):
-    dataset_1d_7_full = copy.copy(dataset_1d_7)
+    dataset_1d_7_full = copy.deepcopy(dataset_1d_7)
     dataset_1d_7_full.data[0] = 100.0
+    assert not (dataset_1d_7.data == dataset_1d_7_full.data).all()
 
     analysis = ac.AnalysisDataset1D(
         dataset=dataset_1d_7, clocker=clocker_1d, dataset_full=dataset_1d_7_full

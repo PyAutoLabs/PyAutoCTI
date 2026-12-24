@@ -72,8 +72,9 @@ def test__dataset_gen_from__analysis_has_multi_dataset(
 def test__dataset_gen_from__analysis_use_dataset_full(
     imaging_ci_7x7, parallel_clocker_2d, samples_2d, model_2d
 ):
-    imaging_ci_7x7_full = copy.copy(imaging_ci_7x7)
+    imaging_ci_7x7_full = copy.deepcopy(imaging_ci_7x7)
     imaging_ci_7x7_full.data[0] = 100.0
+    assert not (imaging_ci_7x7.data == imaging_ci_7x7_full.data).all()
 
     analysis = ac.AnalysisImagingCI(
         dataset=imaging_ci_7x7,
@@ -95,8 +96,8 @@ def test__dataset_gen_from__analysis_use_dataset_full(
         assert dataset_list[0].data[0] == pytest.approx(100.0, 1.0e-4)
         assert dataset_list[1].data[0] == pytest.approx(100.0, 1.0e-4)
 
-        assert (dataset_list[0].data == imaging_ci_7x7.data).all()
-        assert (dataset_list[1].data == imaging_ci_7x7.data).all()
+        assert (dataset_list[0].data == imaging_ci_7x7_full.data).all()
+        assert (dataset_list[1].data == imaging_ci_7x7_full.data).all()
 
         assert dataset_list[0].layout.parallel_overscan[1] == pytest.approx(
             imaging_ci_7x7.layout.parallel_overscan[1], 1.0e-4
