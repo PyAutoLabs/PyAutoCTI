@@ -95,6 +95,9 @@ class Extract2DSerial(Extract2D):
         region in each row. It therefore estimates multiple injection normalizations per row. for each individual
         charge region. Which function one uses depends on the properties of the charge injection on the instrumentation.
 
+        A row which is fully masked has no value to estimate, so its entry is NaN and NumPy raises a
+        `RuntimeWarning`.
+
         Parameters
         ----------
         settings
@@ -171,6 +174,9 @@ class Extract2DSerial(Extract2D):
         The function `median_list_from` performs the median over all charge injection region in each
         row and thus estimates a single injection normalization per row. Which function one uses depends on the
         properties of the charge injection on the instrumentation.
+
+        A row which is fully masked has no value to estimate, so its entry is NaN and NumPy raises a
+        `RuntimeWarning`.
 
         Parameters
         ----------

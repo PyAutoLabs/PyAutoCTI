@@ -5,6 +5,7 @@ from typing import List, Optional, Tuple
 import autoarray as aa
 from autoarray import Mask1D
 
+from autocti.extract.extract_util import masked_mean_from
 from autocti.extract.settings import SettingsExtract
 
 
@@ -110,6 +111,9 @@ class Extract1D:
         For fits to a line dataset this function is also used to create images like the stacked 1D residuals,
         which therefore quantify the goodness-of-fit of a CTI model.
 
+        Masked pixels are omitted from the mean. A pixel which is masked in every region is masked in the returned
+        array.
+
         Parameters
         ----------
         array
@@ -132,12 +136,12 @@ class Extract1D:
             for region in self.region_list_from(settings=settings)
         ]
 
-        stacked_array_1d = np.mean(
-            np.asarray(arr_list), axis=0, where=np.invert(np.asarray(mask_1d_list))
+        stacked_array_1d = masked_mean_from(
+            array=arr_list, mask=np.asarray(mask_1d_list), axis=0
         )
 
         return aa.Array1D(
-            values=np.asarray(stacked_array_1d.data),
+            values=stacked_array_1d,
             mask=aa.Mask1D(
                 sum(mask_1d_list) == len(mask_1d_list),
                 pixel_scales=mask_1d_list[0].pixel_scales,

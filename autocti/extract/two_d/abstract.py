@@ -5,6 +5,7 @@ import autoarray as aa
 
 from autocti.charge_injection.imaging.imaging import ImagingCI
 from autocti.dataset_1d.dataset_1d.dataset_1d import Dataset1D
+from autocti.extract.extract_util import masked_mean_from
 from autocti.extract.settings import SettingsExtract
 from autocti.layout.one_d import Layout1D
 from autocti.mask.mask_2d import Mask2D
@@ -254,6 +255,9 @@ class Extract2D:
         For fits to charge injection data this function is also used to create images like the stacked 2D residuals,
         which therefore quantify the goodness-of-fit of a CTI model.
 
+        Masked pixels are omitted from the mean. A pixel which is masked in every region is masked in the returned
+        array.
+
         Parameters
         ----------
         array
@@ -276,12 +280,12 @@ class Extract2D:
             for region in self.region_list_from(settings=settings)
         ]
 
-        stacked_array_2d = np.mean(
-            arr_list, axis=0, where=np.invert(np.asarray(mask_2d_list))
+        stacked_array_2d = masked_mean_from(
+            array=arr_list, mask=np.asarray(mask_2d_list), axis=0
         )
 
         return aa.Array2D(
-            values=np.asarray(stacked_array_2d.data),
+            values=stacked_array_2d,
             mask=Mask2D(
                 sum(mask_2d_list) == len(mask_2d_list),
                 pixel_scales=array.pixel_scale,
@@ -338,6 +342,9 @@ class Extract2D:
         For fits to charge injection data this function is also used to create images like the stacked 1D residuals,
         which therefore quantify the goodness-of-fit of a CTI model.
 
+        Masked pixels are omitted from the mean. The returned array has no mask, so an entry where every pixel that
+        would be binned is masked (e.g. a fully masked row) is NaN, which appears as a gap in a figure.
+
         Parameters
         ----------
         array
@@ -355,12 +362,12 @@ class Extract2D:
 
         mask_list = np.asarray([array.mask[region.slice] for region in region_list])
 
-        stacked_array_2d = np.mean(arr_list, axis=0, where=np.invert(mask_list))
+        stacked_array_2d = masked_mean_from(array=arr_list, mask=mask_list, axis=0)
 
-        binned_array_1d = np.mean(
-            stacked_array_2d,
+        binned_array_1d = masked_mean_from(
+            array=stacked_array_2d,
+            mask=np.isnan(stacked_array_2d),
             axis=self.binning_axis,
-            where=np.invert(np.isnan(stacked_array_2d)),
         )
         return aa.Array1D.no_mask(
             values=binned_array_1d, pixel_scales=array.pixel_scale
