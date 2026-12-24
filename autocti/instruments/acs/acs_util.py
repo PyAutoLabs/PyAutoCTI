@@ -1,4 +1,3 @@
-from astropy.io import fits
 import copy
 import logging
 import numpy as np
@@ -151,6 +150,8 @@ def output_quadrants_to_fits(
         quadrant=quadrant_d, roe_corner=(1, 1), header=header_d, use_flipud=False
     )
     array_hdu_1[0:2068, 2072:4144] = quadrant_d
+
+    from astropy.io import fits
 
     hdu_list = fits.HDUList()
 

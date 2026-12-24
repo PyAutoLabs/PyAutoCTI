@@ -1,4 +1,3 @@
-from astropy.io import fits
 import logging
 import numpy as np
 import os
@@ -312,6 +311,8 @@ class Array2DACS(Array2D):
 
         if not os.path.exists(new_file_path):
             shutil.copy(original_file_path, new_file_path)
+
+        from astropy.io import fits
 
         hdulist = fits.open(new_file_path)
 
