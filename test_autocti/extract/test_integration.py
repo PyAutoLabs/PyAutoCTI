@@ -132,6 +132,22 @@ def test__binned_array_1d_from__fully_masked_row_is_nan_without_warning(
     assert binned_array_1d == pytest.approx([4.6, np.nan], 1.0e-4, nan_ok=True)
 
 
+@pytest.mark.parametrize("dtype", [">f4", ">f8", "<f4", ">i4"])
+def test__stacked_and_binned_from__data_as_read_from_a_fits_file(dtype):
+    """
+    FITS data is big-endian, and a single region keeps that byte order.
+    """
+    array = ac.Array2D.no_mask(np.arange(25).reshape(5, 5).astype(dtype), pixel_scales=1.0)
+    extract = ac.Extract2DParallelEPER(region_list=[(1, 3, 0, 5)])
+    settings = ac.SettingsExtract(pixels=(0, 2))
+
+    stacked = extract.stacked_array_2d_from(array=array.native, settings=settings)
+    binned = extract.binned_array_1d_from(array=array.native, settings=settings)
+
+    assert stacked.native[0] == pytest.approx([15, 16, 17, 18, 19], 1.0e-4)
+    assert binned == pytest.approx([17, 22], 1.0e-4)
+
+
 def test__parallel__value_list_from(parallel_masked_array):
     extract = ac.Extract2DParallelEPER(
         region_list=[(1, 3, 0, 5), (4, 6, 0, 5), (7, 8, 0, 5)]
