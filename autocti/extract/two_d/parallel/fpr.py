@@ -36,7 +36,7 @@ def capture_estimate_from(
 
 class Extract2DParallelFPR(Extract2DParallel):
     def region_list_from(self, settings: SettingsExtract) -> List[aa.Region2D]:
-        """
+        r"""
         Returns a list of the 2D parallel FPR regions from the `region_list` containing signal  (e.g. the charge
         injection regions of charge injection data), between two input `pixels` indexes.
 

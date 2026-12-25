@@ -1,5 +1,6 @@
 import numpy as np
 import pytest
+import warnings
 
 import autocti as ac
 
@@ -110,6 +111,43 @@ def test__binned_array_1d_from(parallel_masked_array):
     assert binned_array_1d_total_pixels == pytest.approx([13, 9], 1.0e-4)
 
 
+def test__binned_array_1d_from__fully_masked_row_is_nan_without_warning(
+    parallel_masked_array,
+):
+    mask = np.array(parallel_masked_array.mask)
+    mask[[4, 7]] = True  # The second row of both EPERs.
+
+    array = ac.Array2D(
+        values=parallel_masked_array.native, mask=ac.Mask2D(mask, pixel_scales=1.0)
+    ).native
+
+    extract = ac.Extract2DParallelEPER(region_list=[(1, 3, 0, 5), (4, 6, 0, 5)])
+
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        binned_array_1d = extract.binned_array_1d_from(
+            array=array, settings=ac.SettingsExtract(pixels=(0, 2))
+        )
+
+    assert binned_array_1d == pytest.approx([4.6, np.nan], 1.0e-4, nan_ok=True)
+
+
+@pytest.mark.parametrize("dtype", [">f4", ">f8", "<f4", ">i4"])
+def test__stacked_and_binned_from__data_as_read_from_a_fits_file(dtype):
+    """
+    FITS data is big-endian, and a single region keeps that byte order.
+    """
+    array = ac.Array2D.no_mask(np.arange(25).reshape(5, 5).astype(dtype), pixel_scales=1.0)
+    extract = ac.Extract2DParallelEPER(region_list=[(1, 3, 0, 5)])
+    settings = ac.SettingsExtract(pixels=(0, 2))
+
+    stacked = extract.stacked_array_2d_from(array=array.native, settings=settings)
+    binned = extract.binned_array_1d_from(array=array.native, settings=settings)
+
+    assert stacked.native[0] == pytest.approx([15, 16, 17, 18, 19], 1.0e-4)
+    assert binned == pytest.approx([17, 22], 1.0e-4)
+
+
 def test__parallel__value_list_from(parallel_masked_array):
     extract = ac.Extract2DParallelEPER(
         region_list=[(1, 3, 0, 5), (4, 6, 0, 5), (7, 8, 0, 5)]
@@ -147,11 +185,16 @@ def test__serial__value_list_from(serial_masked_array):
 
     assert median_list == pytest.approx([6.5, 7.0, 6.0, 6.0, 3.0], 1.0e-4)
 
-    median_list_of_lists = extract._value_list_of_lists_from(
-        array=serial_masked_array,
-        value_str="median",
-        settings=ac.SettingsExtract(pixels=(0, 2)),
-    )
+    # Fully masked rows have no median: they are NaN and the user is warned.
+    with pytest.warns(RuntimeWarning, match="Mean of empty slice|invalid value"):
+        median_list_of_lists = extract._value_list_of_lists_from(
+            array=serial_masked_array,
+            value_str="median",
+            settings=ac.SettingsExtract(pixels=(0, 2)),
+        )
+
+    assert np.isnan(median_list_of_lists[0][4])
+    assert np.isnan(median_list_of_lists[2][3:]).all()
 
     assert np.nan_to_num(median_list_of_lists[0]) == pytest.approx(
         [3.5, 3.5, 3.5, 5.0, 0.0], 1.0e-4

@@ -10,7 +10,7 @@ from autocti.extract.two_d import extract_2d_util
 
 class Extract2DSerialEPER(Extract2DSerial):
     def region_list_from(self, settings: SettingsExtract):
-        """
+        r"""
          Returns a list of the 2D serial EPER regions from the `region_list` containing signal  (e.g. the charge
          injection regions of charge injection data), between two input `pixels` indexes.
 
@@ -71,7 +71,7 @@ class Extract2DSerialEPER(Extract2DSerial):
         ]
 
     def array_2d_from(self, array: aa.Array2D) -> aa.Array2D:
-        """
+        r"""
         Extract an arrays of all of the serial EPERs in the serial overscan region, that are to the side of a
         charge-injection scans from a charge injection array.
 

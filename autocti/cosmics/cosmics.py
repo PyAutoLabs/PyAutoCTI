@@ -1,7 +1,5 @@
-import astropy.io.fits as pyfits
 import numpy as np
 from os import path
-from scipy.interpolate import interp1d
 from typing import Tuple
 
 import autoarray as aa
@@ -74,6 +72,8 @@ class SimulatorCosmicRayMap:
         flux_scaling
             A factor which scales the overall normalization of the cosmic rays.
         """
+
+        import astropy.io.fits as pyfits
 
         lengths = pyfits.getdata(length_file, extname="DATA")
         lengths = np.array(lengths.tolist())
@@ -267,6 +267,7 @@ class SimulatorCosmicRayMap:
             The covering fraction of cosmic rays over the total number of pixels (in percent) normalized for a 5
             65s exposure time.
         """
+        from scipy.interpolate import interp1d
 
         # Prepare the CR map
         cosmic_ray_map = np.zeros((self.shape_native[0], self.shape_native[1]))

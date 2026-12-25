@@ -100,6 +100,9 @@ class Extract2DParallel(Extract2D):
         region in each column. It therefore estimates multiple injection normalizations per column. for each individual
         charge region. Which function one uses depends on the properties of the charge injection on the instrumentation.
 
+        A column which is fully masked has no value to estimate, so its entry is NaN and NumPy raises a
+        `RuntimeWarning`.
+
         Parameters
         ----------
         settings
@@ -140,6 +143,9 @@ class Extract2DParallel(Extract2D):
         The function `sigma_list_of_lists_from` performs the standard deviation over each individual charge injection
         region in each column. It therefore estimates multiple injection noise per column. for each individual
         charge region. Which function one uses depends on the properties of the charge injection on the instrumentation.
+
+        A column which is fully masked has no value to estimate, so its entry is NaN and NumPy raises a
+        `RuntimeWarning`.
 
         Parameters
         ----------
@@ -217,6 +223,9 @@ class Extract2DParallel(Extract2D):
         column and thus estimates a single injection normalization per column. Which function one uses depends on the
         properties of the charge injection on the instrumentation.
 
+        A column which is fully masked has no value to estimate, so its entry is NaN and NumPy raises a
+        `RuntimeWarning`.
+
         Parameters
         ----------
         settings
@@ -256,6 +265,9 @@ class Extract2DParallel(Extract2D):
         The function `std_list_from` performs the standard deviation over all charge injection region in each
         column and thus estimates a single injection noise level per column. Which function one uses depends on the
         properties of the charge injection on the instrumentation.
+
+        A column which is fully masked has no value to estimate, so its entry is NaN and NumPy raises a
+        `RuntimeWarning`.
 
         Parameters
         ----------

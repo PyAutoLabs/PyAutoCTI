@@ -10,7 +10,7 @@ from autocti.extract.two_d import extract_2d_util
 
 class Extract2DSerialFPR(Extract2DSerial):
     def region_list_from(self, settings: SettingsExtract):
-        """
+        r"""
         Returns a list of the 2D serial FPR regions from the `region_list` containing signal  (e.g. the charge
         injection regions of charge injection data), between two input `pixels` indexes.
 

@@ -20,14 +20,17 @@ def test__figure_fit_region(fit_ci_7x7, plot_path, plot_patch):
         output_path=plot_path,
         output_format="png",
     )
-    aplt.figure_fit_ci_region(
-        fit=fit_ci_7x7,
-        quantity="residual_map",
-        region="parallel_eper",
-        logy=True,
-        output_path=plot_path,
-        output_format="png",
-    )
+
+    # Every residual of this fit is negative, so the log10 figure is empty.
+    with pytest.warns(UserWarning, match="Data has no positive values"):
+        aplt.figure_fit_ci_region(
+            fit=fit_ci_7x7,
+            quantity="residual_map",
+            region="parallel_eper",
+            logy=True,
+            output_path=plot_path,
+            output_format="png",
+        )
 
     assert str(Path(plot_path) / "data_parallel_fpr.png") in plot_patch.paths
     assert (

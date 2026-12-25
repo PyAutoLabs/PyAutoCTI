@@ -10,7 +10,7 @@ from autocti.extract.two_d import extract_2d_util
 
 class Extract2DParallelPreInjection(Extract2DParallel):
     def region_list_from(self, settings: SettingsExtract) -> List[aa.Region2D]:
-        """
+        r"""
         Returns a list of the 2D parallel regions before the first injected signal (e.g. before the FPR) from
         the `region_list` containing signal  (e.g. the charge injection regions of charge injection data), between
         two input `pixels` indexes.

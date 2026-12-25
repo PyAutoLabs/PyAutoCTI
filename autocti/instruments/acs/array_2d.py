@@ -1,4 +1,3 @@
-from astropy.io import fits
 import logging
 import numpy as np
 import os
@@ -30,7 +29,7 @@ class Array2DACS(Array2D):
     |   [xxxxxxxxxxxxxxxxxxxxx] [xxxxxxxxxxxxxxxxxxxxx]  |         | Direction arctic
     P   [xxxxxxxxx B/C xxxxxxx] [xxxxxxxxx A/D xxxxxxx]  P         | clocks an image
     |   [xxxxxxxxxxxxxxxxxxxxx] [xxxxxxxxxxxxxxxxxxxxx]  |         | without any rotation
-    \/  [xxxxxxxxxxxxxxxxxxxxx] [xxxxxxxxxxxxxxxxxxxxx]  \/        | (e.g. towards row 0
+    \\/  [xxxxxxxxxxxxxxxxxxxxx] [xxxxxxxxxxxxxxxxxxxxx]  \\/        | (e.g. towards row 0
                                                                    | of the NumPy arrays)
 
     For a ACS .fits file:
@@ -312,6 +311,8 @@ class Array2DACS(Array2D):
 
         if not os.path.exists(new_file_path):
             shutil.copy(original_file_path, new_file_path)
+
+        from astropy.io import fits
 
         hdulist = fits.open(new_file_path)
 

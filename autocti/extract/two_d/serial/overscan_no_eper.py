@@ -9,7 +9,7 @@ from autocti.extract.settings import SettingsExtract
 
 class Extract2DSerialOverscanNoEPER(Extract2DSerial):
     def region_list_from(self, settings: SettingsExtract) -> List[aa.Region2D]:
-        """
+        r"""
         Returns a list of the 2D serial overscan regions without EPER trails, between two input `pixels` indexes.
 
         (top-row, bottom-row, left-column, right-column) = (y0, y1, x0, x1)
