@@ -6,6 +6,11 @@ from test_autocti.aggregator.conftest import clean, aggregator_from
 
 database_file = "db_fit_dataset_1d"
 
+# Drawing every figure of a fit takes most of the test's time, and this test only
+# inspects the aggregator. `plot_patch` skips the drawing; the `figures_written_to_disk`
+# tests of the two plotters (`test_plotter_*.py`) draw the same figures for real.
+pytestmark = pytest.mark.usefixtures("plot_patch")
+
 
 def test__fit_dataset_1d_randomly_drawn_via_pdf_gen_from(
     dataset_1d_7, clocker_1d, samples_1d, model_1d

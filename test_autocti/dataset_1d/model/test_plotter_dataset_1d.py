@@ -95,3 +95,27 @@ def test__fit_combined(fit_1d_7, plot_path, plot_patch):
         str(Path(plot_path) / "fit_dataset_combined" / "subplot_data_list_eper.png")
         in plot_patch.paths
     )
+
+
+# `plot_patch` replaces `savefig` and `tight_layout`, so the tests above never render
+# a figure. The two tests below draw the dataset figures for real, and check each one
+# reaches the disk: a failed save is logged by autoarray, not raised.
+
+
+def test__dataset__figures_written_to_disk(dataset_1d_7, tmp_path):
+    plotter = PlotterDataset1D(image_path=tmp_path)
+
+    plotter.dataset(dataset=dataset_1d_7)
+
+    for name in ["subplot_dataset", "data", "data_logy"]:
+        assert (tmp_path / "dataset" / f"{name}.png").stat().st_size > 0
+
+
+def test__dataset_regions__figures_written_to_disk(dataset_1d_7, tmp_path):
+    plotter = PlotterDataset1D(image_path=tmp_path)
+
+    plotter.dataset_regions(dataset=dataset_1d_7, region_list=["fpr", "eper"])
+
+    for region in ["fpr", "eper"]:
+        for name in ["subplot_dataset", "data", "data_logy"]:
+            assert (tmp_path / "dataset" / f"{name}_{region}.png").stat().st_size > 0
