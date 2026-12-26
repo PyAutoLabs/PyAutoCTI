@@ -5,6 +5,11 @@ from test_autocti.aggregator.conftest import clean, aggregator_from
 
 database_file = "db_fit_imaging_ci"
 
+# Drawing every figure of a fit takes most of the test's time, and this test only
+# inspects the aggregator. `plot_patch` skips the drawing; the `figures_written_to_disk`
+# tests of the two plotters (`test_plotter_*.py`) draw the same figures for real.
+pytestmark = pytest.mark.usefixtures("plot_patch")
+
 
 def test__fit_imaging_ci_randomly_drawn_via_pdf_gen_from(
     imaging_ci_7x7, parallel_clocker_2d, samples_2d, model_2d
@@ -34,10 +39,6 @@ def test__fit_imaging_ci_randomly_drawn_via_pdf_gen_from(
     clean(database_file=database_file)
 
 
-# Drawing every figure of a multi-dataset fit takes most of the test's time, and
-# this test only inspects the aggregator. `plot_patch` skips the drawing; the
-# single-dataset tests in this folder still draw their figures for real.
-@pytest.mark.usefixtures("plot_patch")
 def test__fit_imaging_ci_randomly_drawn_via_pdf_gen_from__multi_analysis(
     imaging_ci_7x7, parallel_clocker_2d, samples_2d, model_2d
 ):

@@ -7,6 +7,11 @@ from test_autocti.aggregator.conftest import clean, aggregator_from
 
 database_file = "db_dataset_1d"
 
+# Drawing every figure of a fit takes most of the test's time, and this test only
+# inspects the aggregator. `plot_patch` skips the drawing; the `figures_written_to_disk`
+# tests of the two plotters (`test_plotter_*.py`) draw the same figures for real.
+pytestmark = pytest.mark.usefixtures("plot_patch")
+
 
 def test__dataset_gen_from__analysis_has_single_dataset(
     dataset_1d_7, clocker_1d, samples_1d, model_1d
@@ -32,10 +37,6 @@ def test__dataset_gen_from__analysis_has_single_dataset(
     clean(database_file=database_file)
 
 
-# Drawing every figure of a multi-dataset fit takes most of the test's time, and
-# this test only inspects the aggregator. `plot_patch` skips the drawing; the
-# single-dataset tests in this folder still draw their figures for real.
-@pytest.mark.usefixtures("plot_patch")
 def test__dataset_gen_from__analysis_has_multi_dataset(
     dataset_1d_7, clocker_1d, samples_1d, model_1d
 ):
@@ -64,10 +65,6 @@ def test__dataset_gen_from__analysis_has_multi_dataset(
     clean(database_file=database_file)
 
 
-# Drawing every figure of a multi-dataset fit takes most of the test's time, and
-# this test only inspects the aggregator. `plot_patch` skips the drawing; the
-# single-dataset tests in this folder still draw their figures for real.
-@pytest.mark.usefixtures("plot_patch")
 def test__dataset_gen_from__analysis_use_dataset_full(
     dataset_1d_7, clocker_1d, samples_1d, model_1d
 ):

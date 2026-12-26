@@ -107,3 +107,35 @@ def test__fit_combined(fit_ci_7x7, plot_path, plot_patch):
         )
         in plot_patch.paths
     )
+
+
+# `plot_patch` replaces `savefig`, `tight_layout` and `colorbar`, so the tests above
+# never render a figure. The two tests below draw the dataset figures for real, and
+# check each one reaches the disk: a failed save is logged by autoarray, not raised.
+
+
+def test__dataset__figures_written_to_disk(imaging_ci_7x7, tmp_path):
+    plotter = PlotterImagingCI(image_path=tmp_path)
+
+    plotter.dataset(dataset=imaging_ci_7x7)
+
+    assert (tmp_path / "dataset" / "subplot_dataset.png").stat().st_size > 0
+
+
+def test__dataset_regions__figures_written_to_disk(imaging_ci_7x7, tmp_path):
+    plotter = PlotterImagingCI(image_path=tmp_path)
+
+    plotter.dataset_regions(
+        dataset=imaging_ci_7x7, region_list=["parallel_fpr", "parallel_eper"]
+    )
+
+    for name in [
+        "subplot_1d_ci_parallel_fpr",
+        "data_parallel_fpr",
+        "data_logy_parallel_fpr",
+        "subplot_1d_ci_parallel_eper",
+        "data_parallel_eper",
+        "data_logy_parallel_eper",
+        "subplot_data_binned",
+    ]:
+        assert (tmp_path / "dataset" / f"{name}.png").stat().st_size > 0
