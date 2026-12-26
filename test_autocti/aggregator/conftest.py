@@ -10,6 +10,24 @@ from autonerves.conf import with_config
 from autofit.non_linear.samples import Sample
 
 
+_open_aggregators = []
+
+
+@pytest.fixture(autouse=True)
+def close_aggregators():
+    """
+    Close the database of every aggregator a test makes with `aggregator_from`.
+
+    An open sqlite connection is otherwise dropped by the garbage collector, which
+    raises a ResourceWarning in whichever later test happens to be running.
+    """
+    yield
+    while _open_aggregators:
+        session = _open_aggregators.pop().session
+        session.close()
+        session.get_bind().dispose()
+
+
 def clean(database_file):
     database_sqlite = path.join(conf.instance.output_path, f"{database_file}.sqlite")
 
@@ -67,6 +85,7 @@ def aggregator_from(database_file, analysis, model, samples):
     database_file = path.join(conf.instance.output_path, f"{database_file}.sqlite")
 
     agg = af.Aggregator.from_database(filename=database_file)
+    _open_aggregators.append(agg)
     agg.add_directory(directory=result_path)
 
     return agg
