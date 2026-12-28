@@ -1,13 +1,10 @@
+from __future__ import annotations
+
 from typing import List, Optional
-
-from autocti._arcticpy import optional_import
-
-add_cti, remove_cti, ROE, PixelBounce = optional_import(
-    "add_cti", "remove_cti", "ROE", "PixelBounce"
-)
 
 import autoarray as aa
 
+from autocti._arcticpy import lazy_arcticpy as arcticpy
 from autocti.clocker.abstract import AbstractClocker
 from autocti.model.model_util import CTI1D
 
@@ -16,7 +13,7 @@ class Clocker1D(AbstractClocker):
     def __init__(
         self,
         iterations: int = 5,
-        roe: Optional[ROE] = None,
+        roe: Optional[arcticpy.ROE] = None,
         express: int = 0,
         window_start: int = 0,
         window_stop: int = -1,
@@ -56,7 +53,7 @@ class Clocker1D(AbstractClocker):
 
         super().__init__(iterations=iterations, verbosity=verbosity)
 
-        self.roe = roe or ROE()
+        self.roe = roe or arcticpy.ROE()
         self.express = express
         self.window_start = window_start
         self.window_stop = window_stop
@@ -110,7 +107,7 @@ class Clocker1D(AbstractClocker):
         ccd = self.ccd_from(ccd_phase=ccd)
 
         try:
-            image_post_cti = add_cti(
+            image_post_cti = arcticpy.add_cti(
                 image=image_pre_cti_2d,
                 parallel_ccd=ccd,
                 parallel_roe=self.roe,
@@ -127,7 +124,7 @@ class Clocker1D(AbstractClocker):
                 verbosity=self.verbosity,
             )
         except TypeError:
-            image_post_cti = add_cti(
+            image_post_cti = arcticpy.add_cti(
                 image=image_pre_cti_2d,
                 parallel_ccd=ccd,
                 parallel_roe=self.roe,
@@ -179,7 +176,7 @@ class Clocker1D(AbstractClocker):
         ccd = self.ccd_from(ccd_phase=ccd)
 
         try:
-            image_post_cti = remove_cti(
+            image_post_cti = arcticpy.remove_cti(
                 image=image_pre_cti_2d,
                 n_iterations=self.iterations,
                 parallel_ccd=ccd,
@@ -197,7 +194,7 @@ class Clocker1D(AbstractClocker):
                 verbosity=self.verbosity,
             )
         except TypeError:
-            image_post_cti = remove_cti(
+            image_post_cti = arcticpy.remove_cti(
                 image=image_pre_cti_2d,
                 n_iterations=self.iterations,
                 parallel_ccd=ccd,

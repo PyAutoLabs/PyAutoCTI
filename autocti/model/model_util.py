@@ -1,12 +1,10 @@
+from __future__ import annotations
+
 from typing import Optional, List
 
 from autonerves.dictable import from_json
 
-from autocti._arcticpy import optional_import
-
-CCDPhase, PixelBounce, TrapInstantCapture = optional_import(
-    "CCDPhase", "PixelBounce", "TrapInstantCapture"
-)
+from autocti._arcticpy import lazy_arcticpy as arcticpy
 
 
 class AbstractCTI:
@@ -26,9 +24,9 @@ class AbstractCTI:
 class CTI1D(AbstractCTI):
     def __init__(
         self,
-        trap_list: Optional[List[TrapInstantCapture]] = None,
-        ccd: Optional[CCDPhase] = None,
-        pixel_bounce_list: Optional[List[PixelBounce]] = None,
+        trap_list: Optional[List[arcticpy.TrapInstantCapture]] = None,
+        ccd: Optional[arcticpy.CCDPhase] = None,
+        pixel_bounce_list: Optional[List[arcticpy.PixelBounce]] = None,
     ):
         """
         An object which determines the behaviour of CTI during 1D clocking.
@@ -57,11 +55,11 @@ class CTI1D(AbstractCTI):
 class CTI2D(AbstractCTI):
     def __init__(
         self,
-        parallel_trap_list: Optional[List[TrapInstantCapture]] = None,
-        parallel_ccd: Optional[CCDPhase] = None,
-        serial_trap_list: Optional[List[TrapInstantCapture]] = None,
-        serial_ccd: Optional[CCDPhase] = None,
-        pixel_bounce_list: Optional[List[PixelBounce]] = None,
+        parallel_trap_list: Optional[List[arcticpy.TrapInstantCapture]] = None,
+        parallel_ccd: Optional[arcticpy.CCDPhase] = None,
+        serial_trap_list: Optional[List[arcticpy.TrapInstantCapture]] = None,
+        serial_ccd: Optional[arcticpy.CCDPhase] = None,
+        pixel_bounce_list: Optional[List[arcticpy.PixelBounce]] = None,
     ):
         """
         An object which determines the behaviour of CTI during 2D parallel and serial clocking.
@@ -90,7 +88,7 @@ class CTI2D(AbstractCTI):
         self.pixel_bounce_list = pixel_bounce_list
 
     @property
-    def trap_all_list(self) -> List[TrapInstantCapture]:
+    def trap_all_list(self) -> List[arcticpy.TrapInstantCapture]:
         """
         Combine the parallel and serial trap lists to make an overall list of traps in the model.
 

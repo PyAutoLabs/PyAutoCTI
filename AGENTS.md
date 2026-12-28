@@ -32,8 +32,9 @@ Phase 5 workspace_test rebuild + release.
 
 ## arcticpy (read before installing)
 
-`import autocti` requires **arcticpy** (pinned 2.6), which is deliberately not
-a pip dependency:
+Clocking requires **arcticpy** (pinned 2.7); `import autocti` neither needs nor
+loads it (use `lazy_arcticpy` of `autocti/_arcticpy.py` in library code). It is
+deliberately not a pip dependency:
 
 - Its PyPI sdist is **source-only C++** — it needs `libgsl-dev` headers and a
   toolchain to build.
