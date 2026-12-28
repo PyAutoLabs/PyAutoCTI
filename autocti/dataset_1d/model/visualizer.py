@@ -128,9 +128,14 @@ class VisualizerDataset1D(af.Visualizer):
             fit = analysis.fit_via_instance_and_dataset_from(
                 instance=instance, dataset=analysis.dataset_full
             )
-            visualizer.fit(fit=fit, during_analysis=during_analysis)
+            visualizer.fit(
+                fit=fit, during_analysis=during_analysis, folder_suffix="_full"
+            )
             visualizer.fit_regions(
-                fit=fit, region_list=region_list, during_analysis=during_analysis
+                fit=fit,
+                region_list=region_list,
+                during_analysis=during_analysis,
+                folder_suffix="_full",
             )
 
     @staticmethod
@@ -181,10 +186,13 @@ class VisualizerDataset1D(af.Visualizer):
             )
 
             visualizer.fit_combined(
-                fit_list=fit_full_list, during_analysis=during_analysis
+                fit_list=fit_full_list,
+                during_analysis=during_analysis,
+                folder_suffix="_full",
             )
             visualizer.fit_region_combined(
                 fit_list=fit_full_list,
                 region_list=region_list,
                 during_analysis=during_analysis,
+                folder_suffix="_full",
             )
