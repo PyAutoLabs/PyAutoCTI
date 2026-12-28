@@ -2,20 +2,22 @@ import pytest
 
 import autocti as ac
 
-from test_autocti.aggregator.conftest import clean, aggregator_from
+from test_autocti.aggregator.conftest import (
+    aggregator_from,
+    clean,
+    post_cti_data_of_samples_from,
+)
 
 database_file = "db_fit_dataset_1d"
-
-# Drawing every figure of a fit takes most of the test's time, and this test only
-# inspects the aggregator. `plot_patch` skips the drawing; the `figures_written_to_disk`
-# tests of the two plotters (`test_plotter_*.py`) draw the same figures for real.
-pytestmark = pytest.mark.usefixtures("plot_patch")
 
 
 def test__fit_dataset_1d_randomly_drawn_via_pdf_gen_from(
     dataset_1d_7, clocker_1d, samples_1d, model_1d
 ):
     analysis = ac.AnalysisDataset1D(dataset=dataset_1d_7, clocker=clocker_1d)
+    post_cti_data_low, post_cti_data_high = post_cti_data_of_samples_from(
+        analysis=analysis, model=model_1d, samples=samples_1d
+    )
 
     agg = aggregator_from(
         database_file=database_file,
@@ -35,7 +37,10 @@ def test__fit_dataset_1d_randomly_drawn_via_pdf_gen_from(
         for fit_dataset_1d_list in fit_dataset_1d_gen:
             i += 1
 
-            assert fit_dataset_1d_list[0].post_cti_data[0] == pytest.approx(1.0, 1.0e-4)
+            # The sample with all the PDF weight, which is not the max likelihood one.
+            assert fit_dataset_1d_list[0].post_cti_data == pytest.approx(
+                post_cti_data_low, 1.0e-4
+            )
 
     assert i == 2
 
@@ -46,6 +51,9 @@ def test__fit_dataset_1d_all_above_weight_gen(
     dataset_1d_7, clocker_1d, samples_1d, model_1d
 ):
     analysis = ac.AnalysisDataset1D(dataset=dataset_1d_7, clocker=clocker_1d)
+    post_cti_data_low, post_cti_data_high = post_cti_data_of_samples_from(
+        analysis=analysis, model=model_1d, samples=samples_1d
+    )
 
     agg = aggregator_from(
         database_file=database_file,
@@ -63,6 +71,11 @@ def test__fit_dataset_1d_all_above_weight_gen(
 
     for fit_dataset_1d_gen in fit_dataset_1d_pdf_gen:
         for fit_dataset_1d_list in fit_dataset_1d_gen:
+            # Each above-weight sample's own fit, not the max likelihood fit repeated.
+            assert fit_dataset_1d_list[0].post_cti_data == pytest.approx(
+                [post_cti_data_low, post_cti_data_high][i], 1.0e-4
+            )
+
             i += 1
 
     assert i == 2

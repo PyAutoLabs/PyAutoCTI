@@ -9,7 +9,6 @@ import autocti as ac
 from autonerves.conf import with_config
 from autofit.non_linear.samples import Sample
 
-
 _open_aggregators = []
 
 
@@ -26,6 +25,36 @@ def close_aggregators():
         session = _open_aggregators.pop().session
         session.close()
         session.get_bind().dispose()
+
+
+@pytest.fixture(autouse=True)
+def skip_visualization(monkeypatch):
+    """
+    Skip the figures a model-fit outputs, which take most of the time of these tests.
+
+    They only inspect what is loaded from the database. The visualizers a fit calls
+    are tested in `test_visualizer_dataset_1d.py` and `test_visualizer_imaging_ci.py`.
+    """
+    monkeypatch.setenv("PYAUTO_SKIP_VISUALIZATION", "1")
+
+
+def post_cti_data_of_samples_from(analysis, model, samples):
+    """
+    The post-CTI data of every sample, computed without the aggregator.
+
+    The samples must give different data, else a test which compares to one of them
+    would also pass for a fit that uses the instance of another.
+    """
+    post_cti_data_list = [
+        analysis.fit_via_instance_from(
+            instance=model.instance_from_vector(vector=parameters)
+        ).post_cti_data
+        for parameters in samples.parameter_lists
+    ]
+
+    assert abs(post_cti_data_list[0] - post_cti_data_list[1]).max() > 0.1
+
+    return post_cti_data_list
 
 
 def clean(database_file):
@@ -97,7 +126,8 @@ def make_model_1d():
 
     trap_list = [trap_0]
 
-    ccd = af.Model(ac.CCDPhase)
+    # Without a notch every electron meets the traps, so the CTI depends on the sample.
+    ccd = af.Model(ac.CCDPhase, well_notch_depth=0.0)
 
     return af.Collection(cti=af.Model(ac.CTI1D, trap_list=trap_list, ccd=ccd))
 
@@ -111,7 +141,9 @@ def make_samples_1d(model_1d):
         parameter_lists=parameters,
         log_likelihood_list=[1.0, 2.0],
         log_prior_list=[0.0, 0.0],
-        weight_list=[0.0, 1.0],
+        # All the weight is on the sample which is not the max likelihood one, so a test
+        # can tell a draw from the PDF from the max likelihood instance.
+        weight_list=[1.0, 0.0],
     )
 
     return ac.m.MockSamples(
@@ -127,7 +159,8 @@ def make_model_2d():
 
     trap_list = [trap_0]
 
-    ccd = af.Model(ac.CCDPhase)
+    # Without a notch every electron meets the traps, so the CTI depends on the sample.
+    ccd = af.Model(ac.CCDPhase, well_notch_depth=0.0)
 
     return af.Collection(
         cti=af.Model(ac.CTI2D, parallel_trap_list=trap_list, parallel_ccd=ccd)
@@ -143,7 +176,9 @@ def make_samples_2d(model_2d):
         parameter_lists=parameters,
         log_likelihood_list=[1.0, 2.0],
         log_prior_list=[0.0, 0.0],
-        weight_list=[0.0, 1.0],
+        # All the weight is on the sample which is not the max likelihood one, so a test
+        # can tell a draw from the PDF from the max likelihood instance.
+        weight_list=[1.0, 0.0],
     )
 
     return ac.m.MockSamples(

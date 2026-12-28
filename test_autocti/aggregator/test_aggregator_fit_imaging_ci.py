@@ -1,20 +1,22 @@
 import pytest
 import autocti as ac
 
-from test_autocti.aggregator.conftest import clean, aggregator_from
+from test_autocti.aggregator.conftest import (
+    aggregator_from,
+    clean,
+    post_cti_data_of_samples_from,
+)
 
 database_file = "db_fit_imaging_ci"
-
-# Drawing every figure of a fit takes most of the test's time, and this test only
-# inspects the aggregator. `plot_patch` skips the drawing; the `figures_written_to_disk`
-# tests of the two plotters (`test_plotter_*.py`) draw the same figures for real.
-pytestmark = pytest.mark.usefixtures("plot_patch")
 
 
 def test__fit_imaging_ci_randomly_drawn_via_pdf_gen_from(
     imaging_ci_7x7, parallel_clocker_2d, samples_2d, model_2d
 ):
     analysis = ac.AnalysisImagingCI(dataset=imaging_ci_7x7, clocker=parallel_clocker_2d)
+    post_cti_data_low, post_cti_data_high = post_cti_data_of_samples_from(
+        analysis=analysis, model=model_2d, samples=samples_2d
+    )
 
     agg = aggregator_from(
         database_file=database_file,
@@ -32,7 +34,10 @@ def test__fit_imaging_ci_randomly_drawn_via_pdf_gen_from(
         for fit_list in fit_gen:
             i += 1
 
-            assert fit_list[0].post_cti_data[0] is not None
+            # The sample with all the PDF weight, which is not the max likelihood one.
+            assert fit_list[0].post_cti_data.native == pytest.approx(
+                post_cti_data_low.native, 1.0e-4
+            )
 
     assert i == 2
 
@@ -43,6 +48,9 @@ def test__fit_imaging_ci_randomly_drawn_via_pdf_gen_from__multi_analysis(
     imaging_ci_7x7, parallel_clocker_2d, samples_2d, model_2d
 ):
     analysis = ac.AnalysisImagingCI(dataset=imaging_ci_7x7, clocker=parallel_clocker_2d)
+    post_cti_data_low, post_cti_data_high = post_cti_data_of_samples_from(
+        analysis=analysis, model=model_2d, samples=samples_2d
+    )
 
     agg = aggregator_from(
         database_file=database_file,
@@ -60,8 +68,13 @@ def test__fit_imaging_ci_randomly_drawn_via_pdf_gen_from__multi_analysis(
         for fit_list in fit_gen:
             i += 1
 
-            assert fit_list[0].post_cti_data[0] is not None
-            assert fit_list[1].post_cti_data[0] is not None
+            # The sample with all the PDF weight, which is not the max likelihood one.
+            for fit in fit_list:
+                assert fit.post_cti_data.native == pytest.approx(
+                    post_cti_data_low.native, 1.0e-4
+                )
+
+            assert len(fit_list) == 2
 
     assert i == 2
 
@@ -72,6 +85,9 @@ def test__fit_imaging_ci_all_above_weight_gen(
     imaging_ci_7x7, parallel_clocker_2d, samples_2d, model_2d
 ):
     analysis = ac.AnalysisImagingCI(dataset=imaging_ci_7x7, clocker=parallel_clocker_2d)
+    post_cti_data_low, post_cti_data_high = post_cti_data_of_samples_from(
+        analysis=analysis, model=model_2d, samples=samples_2d
+    )
 
     agg = aggregator_from(
         database_file=database_file,
@@ -87,9 +103,12 @@ def test__fit_imaging_ci_all_above_weight_gen(
 
     for fit_gen in fit_pdf_gen:
         for fit_list in fit_gen:
-            i += 1
+            # Each above-weight sample's own fit, not the max likelihood fit repeated.
+            assert fit_list[0].post_cti_data.native == pytest.approx(
+                [post_cti_data_low, post_cti_data_high][i].native, 1.0e-4
+            )
 
-            assert fit_list[0].post_cti_data[0] is not None
+            i += 1
 
     assert i == 2
 

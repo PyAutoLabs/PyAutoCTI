@@ -6,11 +6,6 @@ from test_autocti.aggregator.conftest import clean, aggregator_from
 
 database_file = "db_cti_gen"
 
-# Drawing every figure of a fit takes most of the test's time, and this test only
-# inspects the aggregator. `plot_patch` skips the drawing; the `figures_written_to_disk`
-# tests of the two plotters (`test_plotter_*.py`) draw the same figures for real.
-pytestmark = pytest.mark.usefixtures("plot_patch")
-
 
 def test__cti_randomly_drawn_via_pdf_gen_from(
     dataset_1d_7, clocker_1d, samples_1d, model_1d
@@ -38,7 +33,8 @@ def test__cti_randomly_drawn_via_pdf_gen_from(
         for cti in cti_gen:
             i += 1
 
-            assert cti.trap_list[0].density == pytest.approx(10.0, 1.0e-4)
+            # The sample with all the PDF weight, which is not the max likelihood one.
+            assert cti.trap_list[0].density == pytest.approx(1.0, 1.0e-4)
 
     assert i == 2
 
