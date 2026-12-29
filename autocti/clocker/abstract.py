@@ -1,8 +1,8 @@
-from autocti._arcticpy import optional_import
-
-CCD, CCDPhase = optional_import("CCD", "CCDPhase")
+from __future__ import annotations
 
 from autonerves.dictable import from_json, output_to_json
+
+from autocti._arcticpy import lazy_arcticpy as arcticpy
 
 
 class AbstractClocker:
@@ -21,7 +21,7 @@ class AbstractClocker:
         self.iterations = iterations
         self.verbosity = verbosity
 
-    def ccd_from(self, ccd_phase: CCDPhase) -> CCD:
+    def ccd_from(self, ccd_phase: arcticpy.CCDPhase) -> arcticpy.CCD:
         """
         Returns a `CCD` object from a `CCDPhase` object.
 
@@ -38,7 +38,7 @@ class AbstractClocker:
         A `CCD` object based on the input phase which is passed to the c++ arctic.
         """
         if ccd_phase is not None:
-            return CCD(phases=[ccd_phase], fraction_of_traps_per_phase=[1.0])
+            return arcticpy.CCD(phases=[ccd_phase], fraction_of_traps_per_phase=[1.0])
 
     @classmethod
     def from_json(cls, file_path):

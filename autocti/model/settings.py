@@ -1,17 +1,18 @@
+from __future__ import annotations
+
 from typing import List, Optional, Tuple
-
-from autocti._arcticpy import optional_import
-
-TrapInstantCapture = optional_import("TrapInstantCapture")
 
 from autonerves.dictable import from_json, output_to_json
 
 from autocti import exc
+from autocti._arcticpy import lazy_arcticpy as arcticpy
 
 
 class AbstractSettingsCTI:
     def check_total_density_within_range_of_traps(
-        self, total_density_range: Tuple[float, float], traps: List[TrapInstantCapture]
+        self,
+        total_density_range: Tuple[float, float],
+        traps: List[arcticpy.TrapInstantCapture],
     ):
         if total_density_range is not None:
             total_density = sum([trap.density for trap in traps])
@@ -52,7 +53,9 @@ class SettingsCTI1D(AbstractSettingsCTI):
         """
         self.total_density_range = total_density_range
 
-    def check_total_density_within_range(self, traps: List[TrapInstantCapture]):
+    def check_total_density_within_range(
+        self, traps: List[arcticpy.TrapInstantCapture]
+    ):
         """
         Checks that the total density of traps is within the input range.
 

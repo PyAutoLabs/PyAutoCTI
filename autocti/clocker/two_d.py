@@ -1,12 +1,11 @@
+from __future__ import annotations
+
 import numpy as np
 from typing import List, Optional
 
-from autocti._arcticpy import optional_import
-
-add_cti, remove_cti, ROE = optional_import("add_cti", "remove_cti", "ROE")
-
 import autoarray as aa
 
+from autocti._arcticpy import lazy_arcticpy as arcticpy
 from autocti.clocker.abstract import AbstractClocker
 from autocti.model.model_util import CTI2D
 from autocti.preloads import Preloads
@@ -16,7 +15,7 @@ class Clocker2D(AbstractClocker):
     def __init__(
         self,
         iterations: int = 5,
-        parallel_roe: Optional[ROE] = None,
+        parallel_roe: Optional[arcticpy.ROE] = None,
         parallel_express: int = 0,
         parallel_window_offset: int = 0,
         parallel_window_start: int = 0,
@@ -27,7 +26,7 @@ class Clocker2D(AbstractClocker):
         parallel_prune_frequency=0,
         parallel_poisson_traps: bool = False,
         parallel_fast_mode: Optional[bool] = False,
-        serial_roe: Optional[ROE] = None,
+        serial_roe: Optional[arcticpy.ROE] = None,
         serial_express: int = 0,
         serial_window_offset: int = 0,
         serial_window_start: int = 0,
@@ -103,7 +102,7 @@ class Clocker2D(AbstractClocker):
 
         super().__init__(iterations=iterations, verbosity=verbosity)
 
-        self.parallel_roe = parallel_roe or ROE()
+        self.parallel_roe = parallel_roe or arcticpy.ROE()
         self.parallel_express = parallel_express
         self.parallel_window_offset = parallel_window_offset
         self.parallel_window_start = parallel_window_start
@@ -115,7 +114,7 @@ class Clocker2D(AbstractClocker):
         self.parallel_poisson_traps = parallel_poisson_traps
         self.parallel_fast_mode = parallel_fast_mode
 
-        self.serial_roe = serial_roe or ROE()
+        self.serial_roe = serial_roe or arcticpy.ROE()
         self.serial_express = serial_express
         self.serial_window_offset = serial_window_offset
         self.serial_window_start = serial_window_start
@@ -204,7 +203,7 @@ class Clocker2D(AbstractClocker):
             serial_window_offset = self.serial_window_offset
 
         try:
-            image_post_cti = add_cti(
+            image_post_cti = arcticpy.add_cti(
                 image=data,
                 parallel_ccd=parallel_ccd,
                 parallel_roe=self.parallel_roe,
@@ -233,7 +232,7 @@ class Clocker2D(AbstractClocker):
                 verbosity=self.verbosity,
             )
         except TypeError:
-            image_post_cti = add_cti(
+            image_post_cti = arcticpy.add_cti(
                 image=data,
                 parallel_ccd=parallel_ccd,
                 parallel_roe=self.parallel_roe,
@@ -325,7 +324,7 @@ class Clocker2D(AbstractClocker):
             image_pre_cti_pass[:, 0] = image_pre_cti[:, column]
 
             try:
-                image_post_cti[:, column] = add_cti(
+                image_post_cti[:, column] = arcticpy.add_cti(
                     image=image_pre_cti_pass,
                     parallel_ccd=parallel_ccd,
                     parallel_roe=self.parallel_roe,
@@ -338,7 +337,7 @@ class Clocker2D(AbstractClocker):
                     verbosity=self.verbosity,
                 )[:, 0]
             except TypeError:
-                image_post_cti[:, column] = add_cti(
+                image_post_cti[:, column] = arcticpy.add_cti(
                     image=image_pre_cti_pass,
                     parallel_ccd=parallel_ccd,
                     parallel_roe=self.parallel_roe,
@@ -360,7 +359,7 @@ class Clocker2D(AbstractClocker):
             serial_window_offset = self.serial_window_offset
 
         try:
-            image_post_cti = add_cti(
+            image_post_cti = arcticpy.add_cti(
                 image=image_post_cti,
                 serial_ccd=serial_ccd,
                 serial_roe=self.serial_roe,
@@ -378,7 +377,7 @@ class Clocker2D(AbstractClocker):
                 verbosity=self.verbosity,
             )
         except TypeError:
-            image_post_cti = add_cti(
+            image_post_cti = arcticpy.add_cti(
                 image=image_post_cti,
                 serial_ccd=serial_ccd,
                 serial_roe=self.serial_roe,
@@ -517,7 +516,7 @@ class Clocker2D(AbstractClocker):
             image_pre_cti_pass[:, i] = image_pre_cti[:, fast_index]
 
         try:
-            image_post_cti_pass = add_cti(
+            image_post_cti_pass = arcticpy.add_cti(
                 image=image_pre_cti_pass,
                 parallel_ccd=parallel_ccd,
                 parallel_roe=self.parallel_roe,
@@ -532,7 +531,7 @@ class Clocker2D(AbstractClocker):
                 verbosity=self.verbosity,
             )
         except TypeError:
-            image_post_cti_pass = add_cti(
+            image_post_cti_pass = arcticpy.add_cti(
                 image=image_pre_cti_pass,
                 parallel_ccd=parallel_ccd,
                 parallel_roe=self.parallel_roe,
@@ -562,7 +561,7 @@ class Clocker2D(AbstractClocker):
         serial_ccd = self.ccd_from(ccd_phase=serial_ccd)
 
         try:
-            image_post_cti = add_cti(
+            image_post_cti = arcticpy.add_cti(
                 image=image_post_cti,
                 serial_ccd=serial_ccd,
                 serial_roe=self.serial_roe,
@@ -578,7 +577,7 @@ class Clocker2D(AbstractClocker):
                 verbosity=self.verbosity,
             )
         except TypeError:
-            image_post_cti = add_cti(
+            image_post_cti = arcticpy.add_cti(
                 image=image_post_cti,
                 serial_ccd=serial_ccd,
                 serial_roe=self.serial_roe,
@@ -652,7 +651,7 @@ class Clocker2D(AbstractClocker):
             image_pre_cti_pass[i, :] = image_pre_cti[fast_index, :]
 
         try:
-            image_post_cti_pass = add_cti(
+            image_post_cti_pass = arcticpy.add_cti(
                 image=image_pre_cti_pass,
                 serial_ccd=serial_ccd,
                 serial_roe=self.serial_roe,
@@ -668,7 +667,7 @@ class Clocker2D(AbstractClocker):
                 verbosity=self.verbosity,
             )
         except TypeError:
-            image_post_cti_pass = add_cti(
+            image_post_cti_pass = arcticpy.add_cti(
                 image=image_pre_cti_pass,
                 serial_ccd=serial_ccd,
                 serial_roe=self.serial_roe,
@@ -723,7 +722,7 @@ class Clocker2D(AbstractClocker):
         serial_ccd = self.ccd_from(ccd_phase=serial_ccd)
 
         try:
-            image_cti_removed = remove_cti(
+            image_cti_removed = arcticpy.remove_cti(
                 image=data,
                 n_iterations=self.iterations,
                 parallel_ccd=parallel_ccd,
@@ -752,7 +751,7 @@ class Clocker2D(AbstractClocker):
                 pixel_bounce_list=cti.pixel_bounce_list,
             )
         except TypeError:
-            image_cti_removed = remove_cti(
+            image_cti_removed = arcticpy.remove_cti(
                 image=data,
                 n_iterations=self.iterations,
                 parallel_ccd=parallel_ccd,

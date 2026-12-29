@@ -1,10 +1,10 @@
+from __future__ import annotations
+
 import math
 import numpy as np
 from typing import List, Union
 
-from autocti._arcticpy import optional_import
-
-CCDPhase, TrapInstantCapture = optional_import("CCDPhase", "TrapInstantCapture")
+from autocti._arcticpy import lazy_arcticpy as arcticpy
 
 from autocti.instruments.euclid import euclid_util
 
@@ -231,10 +231,10 @@ def add_cti_to_pre_cti_data(
     ccd_id: str,
     quadrant_id: str,
     clocker: Clocker2D,
-    parallel_trap_list: List[TrapInstantCapture],
-    parallel_ccd: CCDPhase,
-    serial_trap_list: List[TrapInstantCapture],
-    serial_ccd: CCDPhase,
+    parallel_trap_list: List[arcticpy.TrapInstantCapture],
+    parallel_ccd: arcticpy.CCDPhase,
+    serial_trap_list: List[arcticpy.TrapInstantCapture],
+    serial_ccd: arcticpy.CCDPhase,
 ) -> Union[np.ndarray, Array2D]:
     #  quadrant_id = quadrant_id_from(iquad=iquad)
 
