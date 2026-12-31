@@ -1,5 +1,4 @@
 import pytest
-from os import path
 
 import autocti as ac
 from autonerves.dictable import output_to_json, from_json
@@ -75,10 +74,8 @@ def test__delta_ellipticity():
     # assert cti.delta_ellipticity == pytest.approx(2.446169, 1.0e-4)
 
 
-def test__dictable():
-    json_file = path.join(
-        "{}".format(path.dirname(path.realpath(__file__))), "files", "tracer.json"
-    )
+def test__dictable(tmp_path):
+    json_file = tmp_path / "cti.json"
 
     parallel_trap_list = [
         ac.TrapInstantCapture(density=1.0),

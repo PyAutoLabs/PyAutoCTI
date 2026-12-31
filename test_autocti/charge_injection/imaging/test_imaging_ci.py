@@ -1,6 +1,4 @@
-import os
 from os import path
-import shutil
 
 import numpy as np
 import pytest
@@ -164,25 +162,25 @@ def test__from_fits__noise_map_from_single_value(layout_ci_7x7):
     assert dataset.layout == layout_ci_7x7
 
 
-def test__output_to_fits___all_arrays(imaging_ci_7x7):
+def test__output_to_fits___all_arrays(imaging_ci_7x7, tmp_path):
     imaging_ci_7x7.output_to_fits(
-        data_path=path.join(test_data_path, "data.fits"),
-        noise_map_path=path.join(test_data_path, "noise_map.fits"),
-        pre_cti_data_path=path.join(test_data_path, "pre_cti_data.fits"),
-        cosmic_ray_map_path=path.join(test_data_path, "cosmic_ray_map.fits"),
+        data_path=path.join(tmp_path, "data.fits"),
+        noise_map_path=path.join(tmp_path, "noise_map.fits"),
+        pre_cti_data_path=path.join(tmp_path, "pre_cti_data.fits"),
+        cosmic_ray_map_path=path.join(tmp_path, "cosmic_ray_map.fits"),
         overwrite=True,
     )
 
     dataset = ac.ImagingCI.from_fits(
         pixel_scales=1.0,
         layout=imaging_ci_7x7.layout,
-        data_path=path.join(test_data_path, "data.fits"),
+        data_path=path.join(tmp_path, "data.fits"),
         data_hdu=0,
-        noise_map_path=path.join(test_data_path, "noise_map.fits"),
+        noise_map_path=path.join(tmp_path, "noise_map.fits"),
         noise_map_hdu=0,
-        pre_cti_data_path=path.join(test_data_path, "pre_cti_data.fits"),
+        pre_cti_data_path=path.join(tmp_path, "pre_cti_data.fits"),
         pre_cti_data_hdu=0,
-        cosmic_ray_map_path=path.join(test_data_path, "cosmic_ray_map.fits"),
+        cosmic_ray_map_path=path.join(tmp_path, "cosmic_ray_map.fits"),
         cosmic_ray_map_hdu=0,
     )
 

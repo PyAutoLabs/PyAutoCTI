@@ -1,7 +1,5 @@
 import numpy as np
 from astropy.io import fits
-import shutil
-import os
 from os import path
 import pytest
 
@@ -237,11 +235,6 @@ def create_tvac_fits(
     filename,
     tvac_arr,
 ):
-    if path.exists(fits_path):
-        shutil.rmtree(fits_path)
-
-    os.makedirs(fits_path)
-
     hdu_list = fits.HDUList()
 
     hdu_list.append(fits.ImageHDU())
@@ -273,14 +266,10 @@ def create_tvac_fits(
     hdu_list.writeto(path.join(fits_path, filename))
 
 
-def test__tvac_example():
-    fits_path = path.join(
-        "{}".format(path.dirname(path.realpath(__file__))), "files", "acs"
-    )
-
+def test__tvac_example(tmp_path):
     filename = "tvac.fits"
 
-    file_path = path.join(fits_path, filename)
+    file_path = path.join(tmp_path, filename)
 
     tvac_arr = np.zeros(shape=(2086, 2128))
 
@@ -289,7 +278,7 @@ def test__tvac_example():
     tvac_arr[1056:1476, 51:2099] = 10000.0
     tvac_arr[1576:1996, 51:2099] = 10000.0
 
-    create_tvac_fits(fits_path=fits_path, filename=filename, tvac_arr=tvac_arr)
+    create_tvac_fits(fits_path=tmp_path, filename=filename, tvac_arr=tvac_arr)
 
     data_hdulist = fits.open(file_path)
 

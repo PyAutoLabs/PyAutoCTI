@@ -3,7 +3,7 @@ import pytest
 
 import autocti as ac
 
-from test_autocti.aggregator.conftest import clean, aggregator_from
+from test_autocti.aggregator.conftest import aggregator_from
 
 database_file = "db_imaging_ci"
 
@@ -28,8 +28,6 @@ def test__dataset_gen_from__analysis_has_single_dataset(
         assert dataset_list[0].layout.parallel_overscan[1] == pytest.approx(
             imaging_ci_7x7.layout.parallel_overscan[1], 1.0e-4
         )
-
-    clean(database_file=database_file)
 
 
 def test__dataset_gen_from__analysis_has_multi_dataset(
@@ -57,8 +55,6 @@ def test__dataset_gen_from__analysis_has_multi_dataset(
         assert dataset_list[1].layout.parallel_overscan[1] == pytest.approx(
             imaging_ci_7x7.layout.parallel_overscan[1], 1.0e-4
         )
-
-    clean(database_file=database_file)
 
 
 def test__dataset_gen_from__analysis_use_dataset_full(
@@ -97,5 +93,3 @@ def test__dataset_gen_from__analysis_use_dataset_full(
         assert dataset_list[1].layout.parallel_overscan[1] == pytest.approx(
             imaging_ci_7x7.layout.parallel_overscan[1], 1.0e-4
         )
-
-    clean(database_file=database_file)

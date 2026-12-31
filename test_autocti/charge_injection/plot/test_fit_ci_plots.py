@@ -4,12 +4,10 @@ import pytest
 
 import autocti.plot as aplt
 
-directory = Path(__file__).resolve().parent
-
 
 @pytest.fixture(name="plot_path")
-def make_plot_path():
-    return directory / "files" / "plots"
+def make_plot_path(tmp_path):
+    return tmp_path
 
 
 def test__figure_fit_region(fit_ci_7x7, plot_path, plot_patch):

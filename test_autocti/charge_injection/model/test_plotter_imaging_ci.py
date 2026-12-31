@@ -1,22 +1,16 @@
-import shutil
 from pathlib import Path
 
 import pytest
 
 from autocti.charge_injection.model.plotter import PlotterImagingCI
 
-directory = Path(__file__).resolve().parent
-
 
 @pytest.fixture(name="plot_path")
-def make_plot_path():
-    return directory / "files"
+def make_plot_path(tmp_path):
+    return tmp_path
 
 
 def test__dataset(imaging_ci_7x7, plot_path, plot_patch):
-    if Path(plot_path).exists():
-        shutil.rmtree(plot_path)
-
     plotter = PlotterImagingCI(image_path=plot_path)
 
     plotter.dataset(dataset=imaging_ci_7x7)
@@ -33,9 +27,6 @@ def test__dataset(imaging_ci_7x7, plot_path, plot_patch):
 
 
 def test__dataset_combined(imaging_ci_7x7, plot_path, plot_patch):
-    if Path(plot_path).exists():
-        shutil.rmtree(plot_path)
-
     plotter = PlotterImagingCI(image_path=plot_path)
 
     plotter.dataset_combined(dataset_list=[imaging_ci_7x7, imaging_ci_7x7])
@@ -54,9 +45,6 @@ def test__dataset_combined(imaging_ci_7x7, plot_path, plot_patch):
 
 
 def test__fit(fit_ci_7x7, plot_path, plot_patch):
-    if Path(plot_path).exists():
-        shutil.rmtree(plot_path)
-
     plotter = PlotterImagingCI(image_path=plot_path)
 
     plotter.fit(fit=fit_ci_7x7, during_analysis=True)
@@ -72,9 +60,6 @@ def test__fit(fit_ci_7x7, plot_path, plot_patch):
 
 
 def test__fit__not_during_analysis_outputs_fits(fit_ci_7x7, plot_path, plot_patch):
-    if Path(plot_path).exists():
-        shutil.rmtree(plot_path)
-
     plotter = PlotterImagingCI(image_path=plot_path)
 
     plotter.fit(fit=fit_ci_7x7, during_analysis=False)
@@ -83,9 +68,6 @@ def test__fit__not_during_analysis_outputs_fits(fit_ci_7x7, plot_path, plot_patc
 
 
 def test__fit_combined(fit_ci_7x7, plot_path, plot_patch):
-    if Path(plot_path).exists():
-        shutil.rmtree(plot_path)
-
     plotter = PlotterImagingCI(image_path=plot_path)
 
     plotter.fit_combined(fit_list=[fit_ci_7x7, fit_ci_7x7], during_analysis=True)

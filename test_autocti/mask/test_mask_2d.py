@@ -1,6 +1,4 @@
-import os
 from os import path
-import shutil
 
 import numpy as np
 from autonerves import fitsable
@@ -214,27 +212,20 @@ def test__cosmic_ray_mask_included_in_total_mask():
     ).all()
 
 
-def test__load_and_output_mask_to_fits():
+def test__load_and_output_mask_to_fits(tmp_path):
     mask = ac.Mask2D.from_fits(
         file_path=path.join(test_data_path, "3x3_ones.fits"),
         hdu=0,
         pixel_scales=(1.0, 1.0),
     )
 
-    output_data_dir = path.join(test_data_path, "output_test")
-
-    if path.exists(output_data_dir):
-        shutil.rmtree(output_data_dir)
-
-    os.makedirs(output_data_dir)
-
     fitsable.output_to_fits(
         values=np.asarray(mask).astype("float"),
-        file_path=path.join(output_data_dir, "mask.fits"),
+        file_path=path.join(tmp_path, "mask.fits"),
     )
 
     mask = ac.Mask2D.from_fits(
-        file_path=path.join(output_data_dir, "mask.fits"),
+        file_path=path.join(tmp_path, "mask.fits"),
         hdu=0,
         pixel_scales=(1.0, 1.0),
         origin=(2.0, 2.0),
