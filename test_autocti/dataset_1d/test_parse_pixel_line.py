@@ -1,3 +1,4 @@
+import numpy as np
 import pytest
 
 from autoarray import Array1D
@@ -156,7 +157,25 @@ def test_float_location():
     }
     size = 2068
 
-    Dataset1D.from_pixel_line_dict(
+    dataset_1d = Dataset1D.from_pixel_line_dict(
         pixel_line_dict,
         size=size,
     )
+
+    # The line starts at row 13, as it would for the integer location [13, 0].
+    data = np.zeros(size)
+    data[13:38] = pixel_line_dict["data"]
+
+    noise = np.zeros(size)
+    noise[13:38] = pixel_line_dict["noise"]
+
+    pre_cti_data = np.zeros(size)
+    pre_cti_data[13] = 992.075
+
+    assert (dataset_1d.data == data).all()
+    assert (dataset_1d.noise_map == noise).all()
+    assert (dataset_1d.pre_cti_data == pre_cti_data).all()
+
+    (region,) = dataset_1d.layout.region_list
+    assert region.region == (13, 14)
+    assert dataset_1d.layout.shape_1d == (size,)

@@ -190,7 +190,8 @@ def test__no_instrumental_effects_input__only_cti_simulated(
 
 def test__include_charge_noise__is_added_before_cti(parallel_clocker_2d, traps_x2, ccd):
     layout = ac.Layout2DCI(
-        shape_2d=(3, 3),
+        # Not (3, 3): arctic loses the trail for `parallel_express=2` and three rows.
+        shape_2d=(5, 3),
         region_list=[(0, 1, 0, 3)],
         serial_overscan=ac.Region2D((1, 2, 1, 2)),
     )
@@ -207,11 +208,22 @@ def test__include_charge_noise__is_added_before_cti(parallel_clocker_2d, traps_x
 
     data_no_noise = simulator.pre_cti_data_uniform_from(layout=layout)
 
-    # assert dataset.data - data_no_noise.native == pytest.approx(
-    #     np.array([[1.01064, -1.1632, -1.08214], [0.0, 0.0, 0.0], [0.0, 0.0, 0.0]]),
-    #     1e-1,
-    # )
-    # assert dataset.layout == layout
+    # Noise added after the CTI would give 1.0551 for the first pixel.
+    assert (dataset.data.native - data_no_noise.native)[0] == pytest.approx(
+        np.array([1.01064, -1.1632, -1.08214]), 1e-3
+    )
+
+    # The charge noise is part of the pre-CTI data, in the injection region only.
+    assert (dataset.pre_cti_data.native[0] != data_no_noise.native[0]).all()
+    assert (dataset.pre_cti_data.native[1:] == 0.0).all()
+
+    post_cti_data = parallel_clocker_2d.add_cti(
+        data=dataset.pre_cti_data.native, cti=cti
+    )
+
+    assert (post_cti_data[1:] > 0.0).all()
+    assert dataset.data.native == pytest.approx(np.array(post_cti_data), 1e-8)
+    assert dataset.layout == layout
 
 
 def test__include_stray_light__is_added_before_cti(parallel_clocker_2d, traps_x2, ccd):
@@ -268,7 +280,8 @@ def test__include_readout_persistance__is_added_after_cti(
 
 def test__include_read_noise__is_added_after_cti(parallel_clocker_2d, traps_x2, ccd):
     layout = ac.Layout2DCI(
-        shape_2d=(3, 3),
+        # Not (3, 3): arctic loses the trail for `parallel_express=2` and three rows.
+        shape_2d=(5, 3),
         region_list=[(0, 1, 0, 3)],
         serial_overscan=ac.Region2D((1, 2, 1, 2)),
     )
@@ -285,13 +298,21 @@ def test__include_read_noise__is_added_after_cti(parallel_clocker_2d, traps_x2, 
 
     data_no_noise = simulator.pre_cti_data_uniform_from(layout=layout)
 
-    # assert dataset.data - data_no_noise.native == pytest.approx(
-    #     np.array(
-    #         [[1.055, -1.180, -1.097], [-1.073, 0.865, -2.301], [1.744, -0.761, 0.319]]
-    #     ),
-    #     1e-1,
-    # )
-    # assert dataset.layout == layout
+    # Noise added before the CTI would give 1.0106 for the first pixel.
+    assert (dataset.data.native - data_no_noise.native)[0] == pytest.approx(
+        np.array([1.055, -1.180, -1.097]), 1e-3
+    )
+    assert (dataset.pre_cti_data.native == data_no_noise.native).all()
+
+    # Every pixel, the trails included, has the noise itself on top of the CTI.
+    post_cti_data = parallel_clocker_2d.add_cti(data=data_no_noise.native, cti=cti)
+    read_noise = np.random.RandomState(1).normal(loc=0.0, scale=1.0, size=(5, 3))
+
+    assert (post_cti_data[1:] > 0.0).all()
+    assert np.array(dataset.data.native - post_cti_data) == pytest.approx(
+        read_noise, 1e-8
+    )
+    assert dataset.layout == layout
 
 
 def test__include_cosmics__is_added_to_image_and_trailed(
