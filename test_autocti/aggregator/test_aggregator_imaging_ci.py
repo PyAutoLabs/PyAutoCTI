@@ -23,11 +23,19 @@ def test__dataset_gen_from__analysis_has_single_dataset(
     dataset_agg = ac.agg.ImagingCIAgg(aggregator=agg)
     dataset_gen = dataset_agg.dataset_list_gen_from()
 
+    i = 0
+
     for dataset_list in dataset_gen:
+        i += 1
+
+        assert len(dataset_list) == 1
+
         assert (dataset_list[0].data == imaging_ci_7x7.data).all()
         assert dataset_list[0].layout.parallel_overscan[1] == pytest.approx(
             imaging_ci_7x7.layout.parallel_overscan[1], 1.0e-4
         )
+
+    assert i == 1
 
 
 def test__dataset_gen_from__analysis_has_multi_dataset(
@@ -45,7 +53,13 @@ def test__dataset_gen_from__analysis_has_multi_dataset(
     dataset_agg = ac.agg.ImagingCIAgg(aggregator=agg)
     dataset_gen = dataset_agg.dataset_list_gen_from()
 
+    i = 0
+
     for dataset_list in dataset_gen:
+        i += 1
+
+        assert len(dataset_list) == 2
+
         assert (dataset_list[0].data == imaging_ci_7x7.data).all()
         assert (dataset_list[1].data == imaging_ci_7x7.data).all()
 
@@ -55,6 +69,8 @@ def test__dataset_gen_from__analysis_has_multi_dataset(
         assert dataset_list[1].layout.parallel_overscan[1] == pytest.approx(
             imaging_ci_7x7.layout.parallel_overscan[1], 1.0e-4
         )
+
+    assert i == 1
 
 
 def test__dataset_gen_from__analysis_use_dataset_full(
@@ -80,7 +96,13 @@ def test__dataset_gen_from__analysis_use_dataset_full(
     dataset_agg = ac.agg.ImagingCIAgg(aggregator=agg, use_dataset_full=True)
     dataset_gen = dataset_agg.dataset_list_gen_from()
 
+    i = 0
+
     for dataset_list in dataset_gen:
+        i += 1
+
+        assert len(dataset_list) == 2
+
         assert dataset_list[0].data[0] == pytest.approx(100.0, 1.0e-4)
         assert dataset_list[1].data[0] == pytest.approx(100.0, 1.0e-4)
 
@@ -93,3 +115,5 @@ def test__dataset_gen_from__analysis_use_dataset_full(
         assert dataset_list[1].layout.parallel_overscan[1] == pytest.approx(
             imaging_ci_7x7.layout.parallel_overscan[1], 1.0e-4
         )
+
+    assert i == 1
