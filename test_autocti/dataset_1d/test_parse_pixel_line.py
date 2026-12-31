@@ -162,7 +162,8 @@ def test_float_location():
         size=size,
     )
 
-    # The line starts at row 13, as it would for the integer location [13, 0].
+    # The line starts at row 13, as it would for the integer location [13, 0]. This pins
+    # today's behaviour: the flux is at row 13, but the bright pixel of the line at row 25.
     data = np.zeros(size)
     data[13:38] = pixel_line_dict["data"]
 

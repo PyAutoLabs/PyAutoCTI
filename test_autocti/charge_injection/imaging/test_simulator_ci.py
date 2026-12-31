@@ -190,7 +190,8 @@ def test__no_instrumental_effects_input__only_cti_simulated(
 
 def test__include_charge_noise__is_added_before_cti(parallel_clocker_2d, traps_x2, ccd):
     layout = ac.Layout2DCI(
-        # Not (3, 3): arctic loses the trail for `parallel_express=2` and three rows.
+        # Not (3, 3): arctic loses the trail of three rows for `parallel_express=2` and a
+        # ROE with `empty_traps_for_first_transfers=True`, which this clocker has.
         shape_2d=(5, 3),
         region_list=[(0, 1, 0, 3)],
         serial_overscan=ac.Region2D((1, 2, 1, 2)),
@@ -280,7 +281,8 @@ def test__include_readout_persistance__is_added_after_cti(
 
 def test__include_read_noise__is_added_after_cti(parallel_clocker_2d, traps_x2, ccd):
     layout = ac.Layout2DCI(
-        # Not (3, 3): arctic loses the trail for `parallel_express=2` and three rows.
+        # Not (3, 3): arctic loses the trail of three rows for `parallel_express=2` and a
+        # ROE with `empty_traps_for_first_transfers=True`, which this clocker has.
         shape_2d=(5, 3),
         region_list=[(0, 1, 0, 3)],
         serial_overscan=ac.Region2D((1, 2, 1, 2)),
