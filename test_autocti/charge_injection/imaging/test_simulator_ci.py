@@ -463,6 +463,11 @@ def test__flat_field_mode(parallel_clocker_2d, traps_x2, ccd):
 
     cti = ac.CTI2D(parallel_trap_list=traps_x2, parallel_ccd=ccd)
 
+    # `noise_seed` does not seed the Poisson noise of the flat field, which is drawn from
+    # numpy's global generator. Without a seed here the test depends on the tests before
+    # it. This seed draws the 115 electrons at pixel [0, 0] that the noise below is for.
+    np.random.seed(6)
+
     dataset = simulator.via_layout_from(
         layout=layout,
         clocker=parallel_clocker_2d,
