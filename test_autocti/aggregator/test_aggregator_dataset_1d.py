@@ -3,7 +3,7 @@ import pytest
 
 import autocti as ac
 
-from test_autocti.aggregator.conftest import clean, aggregator_from
+from test_autocti.aggregator.conftest import aggregator_from
 
 database_file = "db_dataset_1d"
 
@@ -23,13 +23,19 @@ def test__dataset_gen_from__analysis_has_single_dataset(
     dataset_agg = ac.agg.Dataset1DAgg(aggregator=agg)
     dataset_gen = dataset_agg.dataset_list_gen_from()
 
+    i = 0
+
     for dataset in dataset_gen:
+        i += 1
+
+        assert len(dataset) == 1
+
         assert (dataset[0].data == dataset_1d_7.data).all()
         assert dataset[0].layout.prescan[1] == pytest.approx(
             dataset_1d_7.layout.prescan[1], 1.0e-4
         )
 
-    clean(database_file=database_file)
+    assert i == 1
 
 
 def test__dataset_gen_from__analysis_has_multi_dataset(
@@ -47,7 +53,13 @@ def test__dataset_gen_from__analysis_has_multi_dataset(
     dataset_agg = ac.agg.Dataset1DAgg(aggregator=agg, use_dataset_full=False)
     dataset_gen = dataset_agg.dataset_list_gen_from()
 
+    i = 0
+
     for dataset_list in dataset_gen:
+        i += 1
+
+        assert len(dataset_list) == 2
+
         assert (dataset_list[0].data == dataset_1d_7.data).all()
         assert (dataset_list[1].data == dataset_1d_7.data).all()
         assert dataset_list[0].layout.prescan[1] == pytest.approx(
@@ -57,7 +69,7 @@ def test__dataset_gen_from__analysis_has_multi_dataset(
             dataset_1d_7.layout.prescan[1], 1.0e-4
         )
 
-    clean(database_file=database_file)
+    assert i == 1
 
 
 def test__dataset_gen_from__analysis_use_dataset_full(
@@ -81,7 +93,13 @@ def test__dataset_gen_from__analysis_use_dataset_full(
     dataset_agg = ac.agg.Dataset1DAgg(aggregator=agg, use_dataset_full=True)
     dataset_gen = dataset_agg.dataset_list_gen_from()
 
+    i = 0
+
     for dataset_list in dataset_gen:
+        i += 1
+
+        assert len(dataset_list) == 2
+
         assert dataset_list[0].data[0] == pytest.approx(100.0, 1.0e-4)
         assert dataset_list[1].data[0] == pytest.approx(100.0, 1.0e-4)
         assert dataset_list[0].layout.prescan[1] == pytest.approx(
@@ -91,4 +109,4 @@ def test__dataset_gen_from__analysis_use_dataset_full(
             dataset_1d_7.layout.prescan[1], 1.0e-4
         )
 
-    clean(database_file=database_file)
+    assert i == 1

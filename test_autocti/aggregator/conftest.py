@@ -1,7 +1,5 @@
 import pytest
 from os import path
-import os
-import shutil
 
 from autonerves import conf
 import autofit as af
@@ -57,18 +55,6 @@ def post_cti_data_of_samples_from(analysis, model, samples):
     return post_cti_data_list
 
 
-def clean(database_file):
-    database_sqlite = path.join(conf.instance.output_path, f"{database_file}.sqlite")
-
-    if path.exists(database_sqlite):
-        os.remove(database_sqlite)
-
-    result_path = path.join(conf.instance.output_path, database_file)
-
-    if path.exists(result_path):
-        shutil.rmtree(result_path)
-
-
 @with_config(
     "general",
     "output",
@@ -77,8 +63,6 @@ def clean(database_file):
 )
 def aggregator_from(database_file, analysis, model, samples):
     result_path = path.join(conf.instance.output_path, database_file)
-
-    clean(database_file=database_file)
 
     if isinstance(analysis, (list, tuple)):
         # Analysis summing was removed from PyAutoFit; multi-dataset fits are

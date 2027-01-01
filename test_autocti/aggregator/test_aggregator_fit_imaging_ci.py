@@ -3,7 +3,6 @@ import autocti as ac
 
 from test_autocti.aggregator.conftest import (
     aggregator_from,
-    clean,
     post_cti_data_of_samples_from,
 )
 
@@ -41,8 +40,6 @@ def test__fit_imaging_ci_randomly_drawn_via_pdf_gen_from(
 
     assert i == 2
 
-    clean(database_file=database_file)
-
 
 def test__fit_imaging_ci_randomly_drawn_via_pdf_gen_from__multi_analysis(
     imaging_ci_7x7, parallel_clocker_2d, samples_2d, model_2d
@@ -78,8 +75,6 @@ def test__fit_imaging_ci_randomly_drawn_via_pdf_gen_from__multi_analysis(
 
     assert i == 2
 
-    clean(database_file=database_file)
-
 
 def test__fit_imaging_ci_all_above_weight_gen(
     imaging_ci_7x7, parallel_clocker_2d, samples_2d, model_2d
@@ -111,5 +106,3 @@ def test__fit_imaging_ci_all_above_weight_gen(
             i += 1
 
     assert i == 2
-
-    clean(database_file=database_file)

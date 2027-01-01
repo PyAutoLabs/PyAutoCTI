@@ -1,5 +1,3 @@
-import os
-
 import pytest
 
 from autonerves.dictable import output_to_json, from_dict, from_json
@@ -57,11 +55,8 @@ def test_clocker_from_dict(clocker_dict):
     assert isinstance(from_dict(clocker_dict), Clocker2D)
 
 
-def test_file():
-    filename = "/tmp/temp.json"
+def test_file(tmp_path):
+    filename = tmp_path / "temp.json"
     output_to_json(Clocker2D(), filename)
 
-    try:
-        assert isinstance(from_json(filename), Clocker2D)
-    finally:
-        os.remove(filename)
+    assert isinstance(from_json(filename), Clocker2D)

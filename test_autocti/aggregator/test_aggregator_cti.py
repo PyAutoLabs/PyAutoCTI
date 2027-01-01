@@ -2,7 +2,7 @@ import pytest
 
 import autocti as ac
 
-from test_autocti.aggregator.conftest import clean, aggregator_from
+from test_autocti.aggregator.conftest import aggregator_from
 
 database_file = "db_cti_gen"
 
@@ -38,8 +38,6 @@ def test__cti_randomly_drawn_via_pdf_gen_from(
 
     assert i == 2
 
-    clean(database_file=database_file)
-
 
 def test__cti_all_above_weight_gen(dataset_1d_7, clocker_1d, samples_1d, model_1d):
     analysis = ac.AnalysisDataset1D(dataset=dataset_1d_7, clocker=clocker_1d)
@@ -70,8 +68,6 @@ def test__cti_all_above_weight_gen(dataset_1d_7, clocker_1d, samples_1d, model_1
 
     assert i == 2
 
-    clean(database_file=database_file)
-
 
 def test__cti_max_log_likelihood_gen__factor_graph_returns_one_cti_per_dataset(
     dataset_1d_7, clocker_1d, samples_1d, model_1d
@@ -101,8 +97,6 @@ def test__cti_max_log_likelihood_gen__factor_graph_returns_one_cti_per_dataset(
 
     assert i == 1
 
-    clean(database_file=database_file)
-
 
 def test__cti_object_via_gen_from__uses_input_instance(
     dataset_1d_7, clocker_1d, samples_1d, model_1d
@@ -124,5 +118,3 @@ def test__cti_object_via_gen_from__uses_input_instance(
     cti = cti_agg.object_via_gen_from(fit=list(agg)[0], instance=instance)
 
     assert cti.trap_list[0].density == pytest.approx(123.0, 1.0e-4)
-
-    clean(database_file=database_file)

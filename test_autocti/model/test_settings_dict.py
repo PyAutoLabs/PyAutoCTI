@@ -1,5 +1,3 @@
-import os
-
 import pytest
 
 from autonerves.dictable import from_dict
@@ -24,11 +22,8 @@ def test_settings_from_dict(settings_dict):
     assert isinstance(from_dict(settings_dict), ac.SettingsCTI2D)
 
 
-def test_file():
-    filename = "/tmp/temp.json"
+def test_file(tmp_path):
+    filename = tmp_path / "temp.json"
     output_to_json(ac.SettingsCTI2D(), filename)
 
-    try:
-        assert isinstance(from_json(filename), ac.SettingsCTI2D)
-    finally:
-        os.remove(filename)
+    assert isinstance(from_json(filename), ac.SettingsCTI2D)

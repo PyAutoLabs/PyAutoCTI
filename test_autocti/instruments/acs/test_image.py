@@ -2,8 +2,6 @@ import numpy as np
 from autonerves import fitsable
 from astropy.io import fits
 import copy
-import shutil
-import os
 from os import path
 import pytest
 
@@ -13,11 +11,6 @@ import autocti as ac
 def create_acs_fits(
     fits_path, acs_ccd, acs_ccd_0, acs_ccd_1, units, bias_file_path=None
 ):
-    if path.exists(fits_path):
-        shutil.rmtree(fits_path)
-
-    os.makedirs(fits_path)
-
     hdu_list = fits.HDUList()
 
     hdu_list.append(fits.ImageHDU(acs_ccd))
@@ -76,20 +69,16 @@ def create_acs_bias_fits(fits_path, bias_ccd, bias_ccd_0, bias_ccd_1):
     hdu_list.writeto(path.join(fits_path, "acs_bias_ccd.fits"))
 
 
-def test__from_fits__reads_header_from_header_correctly(acs_ccd):
-    fits_path = path.join(
-        "{}".format(path.dirname(path.realpath(__file__))), "files", "acs"
-    )
-
+def test__from_fits__reads_header_from_header_correctly(acs_ccd, tmp_path):
     create_acs_fits(
-        fits_path=fits_path,
+        fits_path=tmp_path,
         acs_ccd=acs_ccd,
         acs_ccd_0=acs_ccd,
         acs_ccd_1=acs_ccd,
         units="COUNTS",
     )
 
-    file_path = path.join(fits_path, "acs_ccd.fits")
+    file_path = path.join(tmp_path, "acs_ccd.fits")
 
     array = ac.acs.ImageACS.from_fits(file_path=file_path, quadrant_letter="B")
 
@@ -108,12 +97,9 @@ def test__from_fits__reads_header_from_header_correctly(acs_ccd):
 
 def test__from_fits__in_counts__uses_fits_header_correctly_converts_and_picks_correct_quadrant(
     acs_ccd,
+    tmp_path,
 ):
-    fits_path = path.join(
-        "{}".format(path.dirname(path.realpath(__file__))), "files", "acs"
-    )
-
-    file_path = path.join(fits_path, "acs_ccd.fits")
+    file_path = path.join(tmp_path, "acs_ccd.fits")
 
     acs_ccd_0 = copy.copy(acs_ccd)
     acs_ccd_0[0, 0] = 10.0
@@ -124,7 +110,7 @@ def test__from_fits__in_counts__uses_fits_header_correctly_converts_and_picks_co
     acs_ccd_1[-1, -1] = 40.0
 
     create_acs_fits(
-        fits_path=fits_path,
+        fits_path=tmp_path,
         acs_ccd=acs_ccd,
         acs_ccd_0=acs_ccd_0,
         acs_ccd_1=acs_ccd_1,
@@ -187,12 +173,9 @@ def test__from_fits__in_counts__uses_fits_header_correctly_converts_and_picks_co
 
 def test__from_fits__in_counts_per_second__uses_fits_header_correctly_converts_and_picks_correct_quadrant(
     acs_ccd,
+    tmp_path,
 ):
-    fits_path = path.join(
-        "{}".format(path.dirname(path.realpath(__file__))), "files", "acs"
-    )
-
-    file_path = path.join(fits_path, "acs_ccd.fits")
+    file_path = path.join(tmp_path, "acs_ccd.fits")
 
     acs_ccd_0 = copy.copy(acs_ccd)
     acs_ccd_0[0, 0] = 10.0
@@ -203,7 +186,7 @@ def test__from_fits__in_counts_per_second__uses_fits_header_correctly_converts_a
     acs_ccd_1[-1, -1] = 40.0
 
     create_acs_fits(
-        fits_path=fits_path,
+        fits_path=tmp_path,
         acs_ccd=acs_ccd,
         acs_ccd_0=acs_ccd_0,
         acs_ccd_1=acs_ccd_1,
@@ -263,12 +246,8 @@ def test__from_fits__in_counts_per_second__uses_fits_header_correctly_converts_a
     assert array_original.native[0, 0] == 20.0
 
 
-def test__from_fits__in_counts__uses_bias_prescan_correctly(acs_ccd):
-    fits_path = path.join(
-        "{}".format(path.dirname(path.realpath(__file__))), "files", "acs"
-    )
-
-    file_path = path.join(fits_path, "acs_ccd.fits")
+def test__from_fits__in_counts__uses_bias_prescan_correctly(acs_ccd, tmp_path):
+    file_path = path.join(tmp_path, "acs_ccd.fits")
 
     acs_ccd_0 = copy.copy(acs_ccd)
     acs_ccd_0[0, 0] = 10.0
@@ -279,7 +258,7 @@ def test__from_fits__in_counts__uses_bias_prescan_correctly(acs_ccd):
     acs_ccd_1[-1, -1] = 40.0
 
     create_acs_fits(
-        fits_path=fits_path,
+        fits_path=tmp_path,
         acs_ccd=acs_ccd,
         acs_ccd_0=acs_ccd_0,
         acs_ccd_1=acs_ccd_1,
@@ -327,11 +306,7 @@ def test__from_fits__in_counts__uses_bias_prescan_correctly(acs_ccd):
     assert array.header.bias_serial_prescan_column[0][0] == pytest.approx(10.0, 1.0e-4)
 
 
-def test__from_fits__in_counts__uses_bias_file_subtraction_correctly(acs_ccd):
-    fits_path = path.join(
-        "{}".format(path.dirname(path.realpath(__file__))), "files", "acs"
-    )
-
+def test__from_fits__in_counts__uses_bias_file_subtraction_correctly(acs_ccd, tmp_path):
     acs_ccd_0 = copy.copy(acs_ccd)
     acs_ccd_0[0, 0] = 10.0
     acs_ccd_0[0, -1] = 20.0
@@ -341,22 +316,22 @@ def test__from_fits__in_counts__uses_bias_file_subtraction_correctly(acs_ccd):
     acs_ccd_1[-1, -1] = 40.0
 
     create_acs_fits(
-        fits_path=fits_path,
+        fits_path=tmp_path,
         acs_ccd=acs_ccd,
         acs_ccd_0=acs_ccd_0,
         acs_ccd_1=acs_ccd_1,
         units="COUNTS",
-        bias_file_path=path.join(fits_path, "acs_bias_ccd.fits"),
+        bias_file_path=path.join(tmp_path, "acs_bias_ccd.fits"),
     )
 
     create_acs_bias_fits(
-        fits_path=fits_path,
+        fits_path=tmp_path,
         bias_ccd=np.zeros((2068, 4144)),
         bias_ccd_0=np.ones((2068, 4144)),
         bias_ccd_1=2.0 * np.ones((2068, 4144)),
     )
 
-    file_path = path.join(fits_path, "acs_ccd.fits")
+    file_path = path.join(tmp_path, "acs_ccd.fits")
 
     array = ac.acs.ImageACS.from_fits(
         file_path=file_path,
@@ -393,19 +368,15 @@ def test__from_fits__in_counts__uses_bias_file_subtraction_correctly(acs_ccd):
         quadrant_letter="D",
         bias_subtract_via_bias_file=True,
         use_calibrated_gain=False,
-        bias_file_path=path.join(fits_path, "acs_bias_ccd.fits"),
+        bias_file_path=path.join(tmp_path, "acs_bias_ccd.fits"),
     )
 
     assert array.native[0, 0] == pytest.approx(10.0, (20.0 * 2.0) + 10.0 - 1.0, 1.0e-4)
     assert array.header.bias[0] == pytest.approx(1.0, 1.0e-1)
 
 
-def test__output_quadrants_to_fits(acs_ccd):
-    fits_path = path.join(
-        "{}".format(path.dirname(path.realpath(__file__))), "files", "acs"
-    )
-
-    file_path = path.join(fits_path, "acs_ccd.fits")
+def test__output_quadrants_to_fits(acs_ccd, tmp_path):
+    file_path = path.join(tmp_path, "acs_ccd.fits")
 
     acs_ccd_0 = copy.copy(acs_ccd)
     acs_ccd_0[0, 0] = 10.0
@@ -416,7 +387,7 @@ def test__output_quadrants_to_fits(acs_ccd):
     acs_ccd_1[-1, -1] = 40.0
 
     create_acs_fits(
-        fits_path=fits_path,
+        fits_path=tmp_path,
         acs_ccd=acs_ccd,
         acs_ccd_0=acs_ccd_0,
         acs_ccd_1=acs_ccd_1,
@@ -428,9 +399,7 @@ def test__output_quadrants_to_fits(acs_ccd):
     quadrant_c = ac.acs.ImageACS.from_fits(file_path=file_path, quadrant_letter="C")
     quadrant_d = ac.acs.ImageACS.from_fits(file_path=file_path, quadrant_letter="D")
 
-    file_path = path.join(
-        "{}".format(path.dirname(path.realpath(__file__))), "files", "output.fits"
-    )
+    file_path = path.join(tmp_path, "output.fits")
 
     ac.acs.acs_util.output_quadrants_to_fits(
         quadrant_a=quadrant_a,
