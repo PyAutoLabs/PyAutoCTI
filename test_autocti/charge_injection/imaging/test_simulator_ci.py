@@ -486,16 +486,111 @@ def test__flat_field_mode(parallel_clocker_2d, traps_x2, ccd):
 
     cti = ac.CTI2D(parallel_trap_list=traps_x2, parallel_ccd=ccd)
 
-    # `noise_seed` does not seed the Poisson noise of the flat field, which is drawn from
-    # numpy's global generator. Without a seed here the test depends on the tests before
-    # it. This seed draws the 115 electrons at pixel [0, 0] that the noise below is for.
-    np.random.seed(6)
-
     dataset = simulator.via_layout_from(
         layout=layout,
         clocker=parallel_clocker_2d,
         cti=cti,
     )
 
-    assert dataset.noise_map[0, 0] == pytest.approx(11.11607, 1.0e-4)
+    # `noise_seed=1` draws 98 electrons at pixel [0, 0], of which CTI leaves 96.21809. The
+    # read noise there is 4.0 * 1.62434536 = 6.49738, so the data is 102.71547 and the noise
+    # is sqrt(102.71547 + 4.0**2).
+    assert dataset.data[0, 0] == pytest.approx(102.71547, 1.0e-5)
+    assert dataset.noise_map[0, 0] == pytest.approx(10.89566, 1.0e-5)
     assert dataset.noise_map[4, 0] == pytest.approx(4.0, 1.0e-4)
+
+
+def test__flat_field_mode__read_noise_added_in_quadrature(
+    parallel_clocker_2d, traps_x2, ccd
+):
+    layout = ac.Layout2DCI(shape_2d=(8, 5), region_list=[(0, 6, 0, 5)])
+
+    simulator = ac.SimulatorImagingCI(
+        pixel_scales=1.0,
+        norm=100.0,
+        read_noise=10.0,
+        noise_seed=1,
+        flat_field_mode=True,
+    )
+
+    dataset = simulator.via_layout_from(
+        layout=layout,
+        clocker=parallel_clocker_2d,
+        cti=ac.CTI2D(parallel_trap_list=traps_x2, parallel_ccd=ccd),
+    )
+
+    variance = np.array(dataset.noise_map.native) ** 2.0
+    data = np.array(dataset.data.native)
+
+    assert variance[0:6] == pytest.approx(data[0:6] + 10.0**2.0, 1.0e-8)
+    assert variance[6:8] == pytest.approx(10.0**2.0, 1.0e-8)
+
+
+@pytest.mark.parametrize("read_noise", [None, 4.0])
+def test__flat_field_mode__noise_seed(read_noise, parallel_clocker_2d, traps_x2, ccd):
+    layout = ac.Layout2DCI(shape_2d=(8, 5), region_list=[(0, 6, 0, 5)])
+
+    def data_from(noise_seed):
+        simulator = ac.SimulatorImagingCI(
+            pixel_scales=1.0,
+            norm=100.0,
+            read_noise=read_noise,
+            noise_seed=noise_seed,
+            flat_field_mode=True,
+        )
+
+        dataset = simulator.via_layout_from(
+            layout=layout,
+            clocker=parallel_clocker_2d,
+            cti=ac.CTI2D(parallel_trap_list=traps_x2, parallel_ccd=ccd),
+        )
+
+        return np.array(dataset.data.native)
+
+    assert (data_from(noise_seed=1) == data_from(noise_seed=1)).all()
+    assert (data_from(noise_seed=1) != data_from(noise_seed=2)).any()
+
+    # A seed of -1 is a new random seed for every dataset.
+    assert (data_from(noise_seed=-1) != data_from(noise_seed=-1)).any()
+
+
+def test__flat_field_mode__without_cti():
+    layout = ac.Layout2DCI(shape_2d=(8, 5), region_list=[(0, 6, 0, 5)])
+
+    cosmic_ray_map = ac.Array2D.zeros(shape_native=(8, 5), pixel_scales=1.0).native
+    cosmic_ray_map[2, 2] = 500.0
+
+    flat_field = np.zeros((8, 5))
+    flat_field[0:6] = 100.0
+
+    post_cti_data = np.random.RandomState(1).poisson(flat_field).astype(float)
+    post_cti_data[2, 2] += 500.0
+
+    simulator = ac.SimulatorImagingCI(
+        pixel_scales=1.0, norm=100.0, noise_seed=1, flat_field_mode=True
+    )
+
+    dataset = simulator.via_layout_from(
+        layout=layout, clocker=None, cti=None, cosmic_ray_map=cosmic_ray_map
+    )
+
+    assert (np.array(dataset.data.native) == post_cti_data).all()
+    assert (np.array(dataset.pre_cti_data.native) == flat_field).all()
+
+    simulator = ac.SimulatorImagingCI(
+        pixel_scales=1.0,
+        norm=100.0,
+        read_noise=4.0,
+        noise_seed=1,
+        flat_field_mode=True,
+    )
+
+    dataset = simulator.via_layout_from(
+        layout=layout, clocker=None, cti=None, cosmic_ray_map=cosmic_ray_map
+    )
+
+    read_noise = np.random.RandomState(1).normal(loc=0.0, scale=4.0, size=(8, 5))
+
+    assert np.array(dataset.data.native) == pytest.approx(
+        post_cti_data + read_noise, 1.0e-8
+    )

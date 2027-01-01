@@ -180,7 +180,7 @@ class SimulatorImagingCI(SimulatorImaging):
         read_noise
             The FWHM of the Gaussian read-noises added to the image.
         noise_seed
-            Seed for the read-noises added to the image.
+            Seed for the noises added to the image, where -1 is a random seed every run.
         """
 
         if self.flat_field_mode:
@@ -310,9 +310,9 @@ class SimulatorImagingCI(SimulatorImaging):
         pre_cti_data = np.zeros(layout.shape_2d)
         pre_cti_data[layout.region_list[0].slice] = self.norm
 
-        pre_cti_data_poisson = np.random.poisson(pre_cti_data, pre_cti_data.shape)
+        aa.preprocess.setup_random_seed(self.noise_seed)
 
-        pre_cti_data_poisson = copy.copy(pre_cti_data_poisson)
+        pre_cti_data_poisson = np.random.poisson(pre_cti_data, pre_cti_data.shape)
 
         pre_cti_data_poisson = aa.Array2D.no_mask(
             values=pre_cti_data_poisson, pixel_scales=self.pixel_scales
@@ -324,7 +324,7 @@ class SimulatorImagingCI(SimulatorImaging):
         if cti is not None:
             post_cti_data = clocker.add_cti(data=pre_cti_data_poisson, cti=cti)
         else:
-            post_cti_data = copy.copy(pre_cti_data)
+            post_cti_data = copy.copy(pre_cti_data_poisson)
 
         pre_cti_data = aa.Array2D.no_mask(
             values=pre_cti_data, pixel_scales=self.pixel_scales
@@ -351,7 +351,7 @@ class SimulatorImagingCI(SimulatorImaging):
 
         noise_map[layout.region_list[0].slice] = np.sqrt(
             dataset.data[layout.region_list[0].slice]
-            + noise_map[layout.region_list[0].slice]
+            + noise_map[layout.region_list[0].slice] ** 2
         )
 
         dataset.noise_map = noise_map
