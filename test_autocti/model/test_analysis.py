@@ -4,7 +4,7 @@ import autofit as af
 import autocti as ac
 
 
-def test__save_results__delta_ellipyicity_output_to_json(
+def test__save_results__delta_ellipticity_output_to_json(
     imaging_ci_7x7,
     pre_cti_data_7x7,
     traps_x1,
@@ -46,6 +46,17 @@ def test__save_results__delta_ellipyicity_output_to_json(
         file_path=paths._files_path / "delta_ellipticity.json"
     )
 
-    # Uncomment once CTI build moves to new arctic
+    # Compared with the samples, not with a fixed number: the normalisation of
+    # arctic's `delta_ellipticity` is not confirmed.
 
-    #    assert delta_ellipticity == pytest.approx(-0.403649850, 1.0e-4)
+    _, lower, upper = af.marginalize(
+        parameter_list=[
+            sample.instance_for_model(model=model).cti.delta_ellipticity
+            for sample in sample_list
+        ],
+        sigma=2.0,
+        weight_list=[sample.weight for sample in sample_list],
+    )
+
+    assert delta_ellipticity > 0.0
+    assert delta_ellipticity == pytest.approx((upper - lower) / 2.0, 1.0e-4)
