@@ -500,6 +500,18 @@ def test__flat_field_mode(parallel_clocker_2d, traps_x2, ccd):
     assert dataset.noise_map[4, 0] == pytest.approx(4.0, 1.0e-4)
 
 
+def test__flat_field_mode__only_first_region_is_lit():
+    layout = ac.Layout2DCI(shape_2d=(6, 3), region_list=[(0, 2, 0, 3), (4, 6, 0, 3)])
+
+    dataset = ac.SimulatorImagingCI(
+        pixel_scales=1.0, norm=100.0, noise_seed=1, flat_field_mode=True
+    ).via_layout_from(layout=layout, clocker=None, cti=None)
+
+    assert (dataset.pre_cti_data.native[0:2] == 100.0).all()
+    assert (dataset.pre_cti_data.native[2:6] == 0.0).all()
+    assert (dataset.data.native[2:6] == 0.0).all()
+
+
 def test__flat_field_mode__read_noise_added_in_quadrature(
     parallel_clocker_2d, traps_x2, ccd
 ):

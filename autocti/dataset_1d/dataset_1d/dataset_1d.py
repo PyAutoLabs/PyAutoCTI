@@ -208,8 +208,12 @@ class Dataset1D(aa.AbstractDataset):
 
         Pixel lines are individual or averaged lines found by searching for
         warm pixels or consistent warm pixels in CCD data. The warm pixel
-        and its are extracted and saved as a JSON which can then be loaded
-        and fit as part of autocti.
+        and the pixels on both sides of it are extracted and saved as a JSON
+        which can then be loaded and fit as part of autocti.
+
+        The line is centred on the warm pixel: entry `len(data) // 2` of the
+        data is the pixel at `location`. The entries before it are the pixels
+        nearer to the register, and those after it are its trail.
 
         Parameters
         ----------
@@ -224,12 +228,14 @@ class Dataset1D(aa.AbstractDataset):
                 ],
                 "flux": 1234.,
                 "data": [
+                    0.0,
+                    0.0,
                     5.0,
                     3.0,
                     2.0,
-                    1.0,
                 ],
                 "noise": [
+                    1.0,
                     1.0,
                     1.0,
                     1.0,
@@ -243,9 +249,9 @@ class Dataset1D(aa.AbstractDataset):
             flux
                 The computed flux of the warm pixel prior to CTI
             data
-                The extracted pixel line. A 1D array where the first entry is
-                the warm pixel (FPR) and the remaining entries are the trail
-                (EPER)
+                The extracted pixel line. A 1D array where the middle entry is
+                the warm pixel (FPR) and the entries after it are the trail
+                (EPER). Entries which fall outside of the CCD are left out.
             noise
                 The noise map for the pixel line.
         size
@@ -260,9 +266,18 @@ class Dataset1D(aa.AbstractDataset):
         """
         serial_distance, _ = map(int, pixel_line_dict["location"])
 
+        if not 0 <= serial_distance < size:
+            raise ValueError(
+                f"The warm pixel of a pixel line is at row {serial_distance}, which is "
+                f"outside of a CCD with {size} rows."
+            )
+
         def make_array(data):
+            start = serial_distance - len(data) // 2
             array = np.zeros(size)
-            array[serial_distance : serial_distance + len(data)] = data
+            array[max(start, 0) : start + len(data)] = data[
+                max(-start, 0) : size - start
+            ]
             return aa.Array1D.no_mask(array, pixel_scales=0.1)
 
         return Dataset1D(
