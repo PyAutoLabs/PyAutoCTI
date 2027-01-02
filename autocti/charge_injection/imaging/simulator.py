@@ -41,6 +41,9 @@ class SimulatorImagingCI(SimulatorImaging):
         ----------
         exposure_time_map
             The exposure time of an observation using this data_type.
+        flat_field_mode
+            If True, a flat field is simulated instead of charge injection: the first region of the layout is lit
+            with uniform light of value `norm` and Poisson noise. Any other region of the layout stays dark.
         """
 
         super().__init__(
@@ -307,6 +310,10 @@ class SimulatorImagingCI(SimulatorImaging):
         cti: Optional[CTI2D],
         cosmic_ray_map: Optional[aa.Array2D] = None,
     ):
+        """
+        Simulate a flat field: one block of uniform light with Poisson noise, which is the first region of the layout.
+        The other regions of the layout are not lit.
+        """
         pre_cti_data = np.zeros(layout.shape_2d)
         pre_cti_data[layout.region_list[0].slice] = self.norm
 

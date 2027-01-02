@@ -21,16 +21,14 @@ def make_pixel_line_dict(flux):
         "background": 31.30540652532858,
         "flux": flux,
         "data": [
+            0.5,
             5.0,
             3.0,
-            2.0,
-            1.0,
         ],
         "noise": [
             1.0,
-            1.0,
-            1.0,
-            1.0,
+            2.0,
+            3.0,
         ],
     }
 
@@ -52,7 +50,7 @@ def test_parse_data(dataset_1d):
     assert (
         dataset_1d.data
         == Array1D.no_mask(
-            [0.0, 0.0, 5.0, 3.0, 2.0, 1.0, 0.0, 0.0, 0.0, 0.0], pixel_scales=0.1
+            [0.0, 0.5, 5.0, 3.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], pixel_scales=0.1
         )
     ).all()
 
@@ -61,7 +59,7 @@ def test_parse_noise(dataset_1d):
     assert (
         dataset_1d.noise_map
         == Array1D.no_mask(
-            [0.0, 0.0, 1.0, 1.0, 1.0, 1.0, 0.0, 0.0, 0.0, 0.0], pixel_scales=0.1
+            [0.0, 1.0, 2.0, 3.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], pixel_scales=0.1
         )
     ).all()
 
@@ -162,21 +160,58 @@ def test_float_location():
         size=size,
     )
 
-    # The line starts at row 13, as it would for the integer location [13, 0]. This pins
-    # today's behaviour: the flux is at row 13, but the bright pixel of the line at row 25.
+    # The line has 25 entries and its bright pixel is the middle one, entry 12. That is the
+    # pixel at the location, so the line starts at row 1.
     data = np.zeros(size)
-    data[13:38] = pixel_line_dict["data"]
+    data[1:26] = pixel_line_dict["data"]
 
     noise = np.zeros(size)
-    noise[13:38] = pixel_line_dict["noise"]
+    noise[1:26] = pixel_line_dict["noise"]
 
     pre_cti_data = np.zeros(size)
     pre_cti_data[13] = 992.075
 
     assert (dataset_1d.data == data).all()
+    assert np.argmax(dataset_1d.data) == 13
     assert (dataset_1d.noise_map == noise).all()
     assert (dataset_1d.pre_cti_data == pre_cti_data).all()
 
     (region,) = dataset_1d.layout.region_list
     assert region.region == (13, 14)
     assert dataset_1d.layout.shape_1d == (size,)
+
+
+def _line(location, data):
+    return {"location": [location, 0], "flux": 9.0, "data": data, "noise": data}
+
+
+def test_line_with_even_length():
+    # `image[row - 2 : row + 2]`, as the warm pixel finder extracted it.
+    dataset_1d = Dataset1D.from_pixel_line_dict(_line(3, [1.0, 2.0, 9.0, 4.0]), size=6)
+
+    assert (dataset_1d.data == np.array([0.0, 1.0, 2.0, 9.0, 4.0, 0.0])).all()
+    assert np.argmax(dataset_1d.pre_cti_data) == 3
+
+
+@pytest.mark.parametrize(
+    "location, expected",
+    [
+        (0, [9.0, 4.0, 5.0, 0.0]),
+        (1, [2.0, 9.0, 4.0, 5.0]),
+        (3, [0.0, 1.0, 2.0, 9.0]),
+    ],
+)
+def test_line_over_the_edge_of_the_ccd(location, expected):
+    dataset_1d = Dataset1D.from_pixel_line_dict(
+        _line(location, [1.0, 2.0, 9.0, 4.0, 5.0]), size=4
+    )
+
+    assert (dataset_1d.data == np.array(expected)).all()
+    assert (dataset_1d.noise_map == np.array(expected)).all()
+    assert np.argmax(dataset_1d.pre_cti_data) == location
+
+
+@pytest.mark.parametrize("location", [-1, 4])
+def test_warm_pixel_outside_of_the_ccd(location):
+    with pytest.raises(ValueError, match="outside of a CCD with 4 rows"):
+        Dataset1D.from_pixel_line_dict(_line(location, [1.0, 9.0, 4.0]), size=4)
